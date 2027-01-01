@@ -1,0 +1,6 @@
+-- Clock helper MV: 28-day rolling window ending at report_as_of (-1/+1 row per day).
+SELECT /*+ MAPJOIN(c) */ CAST(d.d_date AS DATE) AS dt
+FROM dwd_date_dim d
+CROSS JOIN pipeline_clock c
+WHERE CAST(d.d_date AS DATE) >= CAST(DATEADD(c.report_as_of, -27, 'dd') AS DATE)
+  AND CAST(d.d_date AS DATE) <= c.report_as_of;

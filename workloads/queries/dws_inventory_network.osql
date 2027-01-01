@@ -1,0 +1,35 @@
+-- Copyright (c) 2026, Alibaba Cloud and its affiliates.
+-- SPDX-License-Identifier: Apache-2.0
+
+WITH items AS (
+    SELECT item_id
+    FROM dws_inventory_observations
+    GROUP BY item_id
+), network AS (
+    SELECT /*+ MAPJOIN(w) */
+        l.item_id,
+        COUNT(*) AS observed_warehouse_count,
+        SUM(CASE WHEN l.age_days <= 7 THEN 1 ELSE 0 END) AS fresh_warehouse_count,
+        SUM(CASE WHEN l.quantity IS NULL THEN 1 ELSE 0 END) AS unknown_quantity_count,
+        SUM(COALESCE(l.quantity, 0)) AS stock_known,
+        MIN(l.inventory_date) AS oldest_observation,
+        MAX(l.inventory_date) AS newest_observation
+    FROM dws_inventory_latest l
+    JOIN pipeline_expected_warehouses w ON l.warehouse_sk = w.warehouse_sk
+    GROUP BY l.item_id
+), expected AS (
+    SELECT COUNT(*) AS expected_warehouse_count
+    FROM pipeline_expected_warehouses
+)
+SELECT /*+ MAPJOIN(e) */
+    i.item_id AS item_id,
+    e.expected_warehouse_count AS expected_warehouse_count,
+    COALESCE(n.observed_warehouse_count, 0) AS observed_warehouse_count,
+    COALESCE(n.fresh_warehouse_count, 0) AS fresh_warehouse_count,
+    COALESCE(n.unknown_quantity_count, 0) AS unknown_quantity_count,
+    COALESCE(n.stock_known, 0) AS stock_known,
+    n.oldest_observation AS oldest_observation,
+    n.newest_observation AS newest_observation
+FROM items i
+CROSS JOIN expected e
+LEFT JOIN network n ON (i.item_id <=> n.item_id);

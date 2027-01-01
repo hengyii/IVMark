@@ -1,0 +1,6 @@
+workload,scan_inc_over_full,write_inc_over_full
+0.1%_mix,6.52,0.56
+10%_mix,6.18,0.73
+1%_INS,4.16,0.61
+1%_UPD,5.21,0.57
+1%_DEL,6.37,0.56

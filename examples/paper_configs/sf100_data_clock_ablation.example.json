@@ -1,0 +1,31 @@
+{
+  "description": "Decoupled data-only, clock-only, and combined batch configs (Finding 4 / Section 4.1)",
+  "topology": "workloads/topo.json",
+  "scale_factor": 100,
+  "seed": 42,
+  "lookback_days": 7,
+  "initial_clock": {
+    "observed_start": "2003-01-01",
+    "observed_end": "2003-04-30",
+    "report_as_of": "2003-03-31",
+    "stock_max_age_days": 7,
+    "top_k": 10
+  },
+  "modes": {
+    "data-only": {
+      "description": "Apply 1% C-etl (70:20:10) source changes while keeping report_as_of fixed.",
+      "data_intensity": "1",
+      "advance_clock_days": 0
+    },
+    "clock-only": {
+      "description": "Advance report_as_of by 7 days with zero source table writes.",
+      "data_intensity": "0",
+      "advance_clock_days": 7
+    },
+    "combined": {
+      "description": "Apply 1% C-etl (70:20:10) source changes and advance report_as_of by 7 days.",
+      "data_intensity": "1",
+      "advance_clock_days": 7
+    }
+  }
+}

@@ -1,0 +1,17 @@
+-- Copyright (c) 2026, Alibaba Cloud and its affiliates.
+-- SPDX-License-Identifier: Apache-2.0
+
+-- S08: retain the explicit historical version, not a date-remapped item.
+SELECT
+    s.channel AS channel,
+    COALESCE(CAST(i.i_category_id AS STRING), 'UNCLASSIFIED') AS category_id,
+    MAX(i.i_category) AS category_name,
+    s.sold_date AS sold_date,
+    SUM(COALESCE(s.line_count, 0)) AS line_count,
+    SUM(COALESCE(s.gross_known, 0)) AS gross_known,
+    SUM(COALESCE(s.gross_unknown, 0)) AS gross_unknown
+FROM dws_item_day_sales s
+LEFT JOIN dwd_item i ON s.item_sk = i.bench_key
+GROUP BY s.channel,
+         COALESCE(CAST(i.i_category_id AS STRING), 'UNCLASSIFIED'),
+         s.sold_date;

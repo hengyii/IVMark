@@ -1,0 +1,30 @@
+-- Copyright (c) 2026, Alibaba Cloud and its affiliates.
+-- SPDX-License-Identifier: Apache-2.0
+
+-- S10: only store-channel orders; dimension masks must not lose sales.
+WITH store_day AS (
+    SELECT
+        store_sk,
+        sold_date,
+        SUM(COALESCE(order_count, 0)) AS order_count,
+        SUM(COALESCE(gross_known, 0)) AS gross_known,
+        SUM(COALESCE(gross_unknown, 0)) AS gross_unknown,
+        SUM(COALESCE(refund_known, 0)) AS refund_known,
+        SUM(COALESCE(refund_unknown, 0)) AS refund_unknown,
+        SUM(COALESCE(net_known, 0)) AS net_known
+    FROM dws_order_reconciliation
+    WHERE channel = 'store'
+    GROUP BY store_sk, sold_date
+)
+SELECT
+    s.store_sk AS store_sk,
+    d.bench_id AS store_id,
+    s.sold_date AS sold_date,
+    s.order_count AS order_count,
+    s.gross_known AS gross_known,
+    s.gross_unknown AS gross_unknown,
+    s.refund_known AS refund_known,
+    s.refund_unknown AS refund_unknown,
+    s.net_known AS net_known
+FROM store_day s
+LEFT JOIN dwd_store d ON s.store_sk = d.bench_key;

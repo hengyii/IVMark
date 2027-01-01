@@ -1,0 +1,7 @@
+include LICENSE NOTICE README.md
+include pom.xml
+include paper/README.md paper/artifact.json
+recursive-include paper/analysis *.py
+recursive-include paper/results/ivmark_sf100 *
+recursive-include workloads *.json *.osql
+recursive-include examples *.json

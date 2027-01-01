@@ -1,0 +1,8 @@
+panel,bucket,tasks_pct,cpu_pct
+lookback_age,0-1d,69.34,38.90
+lookback_age,2-7d,9.89,21.53
+lookback_age,8-30d,4.86,9.72
+lookback_age,31-90d,3.41,8.11
+lookback_age,>90d,8.24,20.55
+overlap,>1d,21.38,29.96
+overlap,>7d,34.42,39.11

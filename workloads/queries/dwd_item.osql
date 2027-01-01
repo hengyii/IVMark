@@ -1,0 +1,151 @@
+-- Copyright (c) 2026, Alibaba Cloud and its affiliates.
+-- SPDX-License-Identifier: Apache-2.0
+
+WITH
+root_history AS (
+SELECT
+  r.item_item_id,
+  r.item_item_description,
+  r.item_list_price,
+  r.item_wholesale_cost,
+  r.item_size,
+  r.item_formulation,
+  r.item_color,
+  r.item_units,
+  r.item_container,
+  r.item_manager_id,
+  r.product_ref,
+  r.source_version,
+  r.effective_from_raw,
+  r.source_valid_to_raw,
+  r.gmt_create,
+  r.gmt_modified,
+  r.batch_id,
+  r.source_sequence,
+  r.op_type,
+  r.source_null_mask,
+  LEAD(CAST(SUBSTR(CAST(r.effective_from_raw AS STRING), 1, 10) AS DATE)) OVER (PARTITION BY r.item_item_id ORDER BY r.effective_from_raw, r.source_version) AS next_start_date
+FROM s_item r
+),
+source_rows AS (
+SELECT
+  a.item_item_id AS a_item_item_id,
+  a.source_version AS a_source_version,
+  a.effective_from_raw AS a_effective_from_raw,
+  a.source_valid_to_raw AS a_source_valid_to_raw,
+  a.item_item_description AS a_item_item_description,
+  a.item_list_price AS a_item_list_price,
+  a.item_wholesale_cost AS a_item_wholesale_cost,
+  b.brand_id AS b_brand_id,
+  b.brand_name AS b_brand_name,
+  c.class_id AS c_class_id,
+  c.class_name AS c_class_name,
+  g.category_id AS g_category_id,
+  g.category_name AS g_category_name,
+  m.manufacturer_id AS m_manufacturer_id,
+  m.manufacturer_name AS m_manufacturer_name,
+  a.item_size AS a_item_size,
+  a.item_formulation AS a_item_formulation,
+  a.item_color AS a_item_color,
+  a.item_units AS a_item_units,
+  a.item_container AS a_item_container,
+  a.item_manager_id AS a_item_manager_id,
+  p.product_name AS p_product_name,
+  GET_JSON_OBJECT(a.source_null_mask, '$.null_columns') AS null_columns,
+  a.next_start_date AS next_start_date
+FROM root_history a
+JOIN s_product p ON a.product_ref = p.snapshot_id AND (p.op_type IS NULL OR p.op_type <> 'D')
+JOIN s_brand b ON p.brand_ref = b.snapshot_id AND (b.op_type IS NULL OR b.op_type <> 'D')
+JOIN s_class c ON p.class_ref = c.snapshot_id AND (c.op_type IS NULL OR c.op_type <> 'D')
+JOIN s_category g ON p.category_ref = g.snapshot_id AND (g.op_type IS NULL OR g.op_type <> 'D')
+JOIN s_manufacturer m ON p.manufacturer_ref = m.snapshot_id AND (m.op_type IS NULL OR m.op_type <> 'D')
+WHERE (a.op_type IS NULL OR a.op_type <> 'D')
+),
+expressions_1 AS (
+SELECT
+  a_item_item_id,
+  a_source_version,
+  a_effective_from_raw,
+  a_source_valid_to_raw,
+  a_item_item_description,
+  a_item_list_price,
+  a_item_wholesale_cost,
+  b_brand_id,
+  b_brand_name,
+  c_class_id,
+  c_class_name,
+  g_category_id,
+  g_category_name,
+  m_manufacturer_id,
+  m_manufacturer_name,
+  a_item_size,
+  a_item_formulation,
+  a_item_color,
+  a_item_units,
+  a_item_container,
+  a_item_manager_id,
+  p_product_name,
+  null_columns,
+  next_start_date,
+  ((CAST((ASCII(SUBSTR(a_item_item_id, 1, 1)) - 65) AS BIGINT) * 1 + CAST((ASCII(SUBSTR(a_item_item_id, 2, 1)) - 65) AS BIGINT) * 16 + CAST((ASCII(SUBSTR(a_item_item_id, 3, 1)) - 65) AS BIGINT) * 256 + CAST((ASCII(SUBSTR(a_item_item_id, 4, 1)) - 65) AS BIGINT) * 4096 + CAST((ASCII(SUBSTR(a_item_item_id, 5, 1)) - 65) AS BIGINT) * 65536 + CAST((ASCII(SUBSTR(a_item_item_id, 6, 1)) - 65) AS BIGINT) * 1048576 + CAST((ASCII(SUBSTR(a_item_item_id, 7, 1)) - 65) AS BIGINT) * 16777216 + CAST((ASCII(SUBSTR(a_item_item_id, 8, 1)) - 65) AS BIGINT) * 268435456) * 4294967296 + (CAST((ASCII(SUBSTR(a_item_item_id, 9, 1)) - 65) AS BIGINT) * 1 + CAST((ASCII(SUBSTR(a_item_item_id, 10, 1)) - 65) AS BIGINT) * 16 + CAST((ASCII(SUBSTR(a_item_item_id, 11, 1)) - 65) AS BIGINT) * 256 + CAST((ASCII(SUBSTR(a_item_item_id, 12, 1)) - 65) AS BIGINT) * 4096 + CAST((ASCII(SUBSTR(a_item_item_id, 13, 1)) - 65) AS BIGINT) * 65536 + CAST((ASCII(SUBSTR(a_item_item_id, 14, 1)) - 65) AS BIGINT) * 1048576 + CAST((ASCII(SUBSTR(a_item_item_id, 15, 1)) - 65) AS BIGINT) * 16777216 + CAST((ASCII(SUBSTR(a_item_item_id, 16, 1)) - 65) AS BIGINT) * 268435456)) AS expr_001
+FROM source_rows
+),
+expressions_2 AS (
+SELECT
+  a_item_item_id,
+  a_source_version,
+  a_effective_from_raw,
+  a_source_valid_to_raw,
+  a_item_item_description,
+  a_item_list_price,
+  a_item_wholesale_cost,
+  b_brand_id,
+  b_brand_name,
+  c_class_id,
+  c_class_name,
+  g_category_id,
+  g_category_name,
+  m_manufacturer_id,
+  m_manufacturer_name,
+  a_item_size,
+  a_item_formulation,
+  a_item_color,
+  a_item_units,
+  a_item_container,
+  a_item_manager_id,
+  p_product_name,
+  null_columns,
+  next_start_date,
+  expr_001,
+  CASE WHEN expr_001 IS NULL OR a_source_version IS NULL THEN NULL WHEN a_source_version <= (CASE expr_001 % 6 WHEN 1 THEN 1 WHEN 2 THEN 2 WHEN 4 THEN 3 END) THEN expr_001 + a_source_version - 1 ELSE -(expr_001 * 1000000 + a_source_version) END AS expr_002
+FROM expressions_1
+)
+SELECT
+  CAST(CASE WHEN INSTR(null_columns, '"i_item_sk"') > 0 THEN NULL ELSE expr_002 END AS BIGINT) AS i_item_sk,
+  CAST(CASE WHEN INSTR(null_columns, '"i_item_id"') > 0 THEN NULL ELSE a_item_item_id END AS STRING) AS i_item_id,
+  CAST(SUBSTR(CAST(CASE WHEN INSTR(null_columns, '"i_rec_start_date_id"') > 0 THEN NULL ELSE a_effective_from_raw END AS STRING), 1, 10) AS DATE) AS i_rec_start_date,
+  CAST(SUBSTR(CAST(CASE WHEN INSTR(null_columns, '"i_rec_end_date_id"') > 0 THEN NULL ELSE a_source_valid_to_raw END AS STRING), 1, 10) AS DATE) AS i_rec_end_date,
+  CAST(CASE WHEN INSTR(null_columns, '"i_item_desc"') > 0 THEN NULL ELSE a_item_item_description END AS STRING) AS i_item_desc,
+  CAST(CASE WHEN INSTR(null_columns, '"i_current_price"') > 0 THEN NULL ELSE a_item_list_price END AS DECIMAL(7,2)) AS i_current_price,
+  CAST(CASE WHEN INSTR(null_columns, '"i_wholesale_cost"') > 0 THEN NULL ELSE a_item_wholesale_cost END AS DECIMAL(7,2)) AS i_wholesale_cost,
+  CAST(CASE WHEN INSTR(null_columns, '"i_brand_id"') > 0 THEN NULL ELSE b_brand_id END AS BIGINT) AS i_brand_id,
+  CAST(CASE WHEN INSTR(null_columns, '"i_brand"') > 0 THEN NULL ELSE b_brand_name END AS STRING) AS i_brand,
+  CAST(CASE WHEN INSTR(null_columns, '"i_class_id"') > 0 THEN NULL ELSE c_class_id END AS BIGINT) AS i_class_id,
+  CAST(CASE WHEN INSTR(null_columns, '"i_class"') > 0 THEN NULL ELSE c_class_name END AS STRING) AS i_class,
+  CAST(CASE WHEN INSTR(null_columns, '"i_category_id"') > 0 THEN NULL ELSE g_category_id END AS BIGINT) AS i_category_id,
+  CAST(CASE WHEN INSTR(null_columns, '"i_category"') > 0 THEN NULL ELSE g_category_name END AS STRING) AS i_category,
+  CAST(CASE WHEN INSTR(null_columns, '"i_manufact_id"') > 0 THEN NULL ELSE m_manufacturer_id END AS BIGINT) AS i_manufact_id,
+  CAST(CASE WHEN INSTR(null_columns, '"i_manufact"') > 0 THEN NULL ELSE m_manufacturer_name END AS STRING) AS i_manufact,
+  CAST(CASE WHEN INSTR(null_columns, '"i_size"') > 0 THEN NULL ELSE a_item_size END AS STRING) AS i_size,
+  CAST(CASE WHEN INSTR(null_columns, '"i_formulation"') > 0 THEN NULL ELSE a_item_formulation END AS STRING) AS i_formulation,
+  CAST(CASE WHEN INSTR(null_columns, '"i_color"') > 0 THEN NULL ELSE a_item_color END AS STRING) AS i_color,
+  CAST(CASE WHEN INSTR(null_columns, '"i_units"') > 0 THEN NULL ELSE a_item_units END AS STRING) AS i_units,
+  CAST(CASE WHEN INSTR(null_columns, '"i_container"') > 0 THEN NULL ELSE a_item_container END AS STRING) AS i_container,
+  CAST(CASE WHEN INSTR(null_columns, '"i_manager_id"') > 0 THEN NULL ELSE a_item_manager_id END AS BIGINT) AS i_manager_id,
+  CAST(CASE WHEN INSTR(null_columns, '"i_product_name"') > 0 THEN NULL ELSE p_product_name END AS STRING) AS i_product_name,
+  CAST(expr_002 AS BIGINT) AS bench_key,
+  CAST(a_item_item_id AS STRING) AS bench_id,
+  CAST(a_source_version AS BIGINT) AS bench_source_version,
+  CAST(SUBSTR(CAST(a_effective_from_raw AS STRING), 1, 10) AS DATE) AS bench_valid_from,
+  CAST(SUBSTR(CAST(CASE WHEN next_start_date IS NULL THEN CAST(SUBSTR(CAST(a_source_valid_to_raw AS STRING), 1, 10) AS DATE) WHEN CAST(SUBSTR(CAST(a_source_valid_to_raw AS STRING), 1, 10) AS DATE) IS NULL THEN CAST(SUBSTR(CAST(DATEADD(next_start_date, -1, 'dd') AS STRING), 1, 10) AS DATE) WHEN CAST(SUBSTR(CAST(a_source_valid_to_raw AS STRING), 1, 10) AS DATE) <= CAST(SUBSTR(CAST(DATEADD(next_start_date, -1, 'dd') AS STRING), 1, 10) AS DATE) THEN CAST(SUBSTR(CAST(a_source_valid_to_raw AS STRING), 1, 10) AS DATE) ELSE CAST(SUBSTR(CAST(DATEADD(next_start_date, -1, 'dd') AS STRING), 1, 10) AS DATE) END AS STRING), 1, 10) AS DATE) AS bench_valid_to
+FROM expressions_2;

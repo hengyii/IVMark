@@ -1,0 +1,32 @@
+-- Copyright (c) 2026, Alibaba Cloud and its affiliates.
+-- SPDX-License-Identifier: Apache-2.0
+
+-- S18: deduplicate business items inside each channel-scoped order first.
+-- Each unordered pair contributes once per basket, across all item versions.
+WITH basket_lines AS (
+    SELECT
+        channel,
+        order_id,
+        item_id,
+        CAST(CONCAT(SUBSTR(CAST(sold_date AS STRING), 1, 7), '-01') AS DATE) AS month_start
+    FROM dws_sales_lines
+    WHERE order_id IS NOT NULL
+      AND item_id IS NOT NULL
+      AND sold_date IS NOT NULL
+), basket_items AS (
+    SELECT channel, order_id, item_id, month_start
+    FROM basket_lines
+    GROUP BY channel, order_id, item_id, month_start
+)
+SELECT
+    a.month_start AS month_start,
+    a.item_id AS item_a,
+    b.item_id AS item_b,
+    COUNT(*) AS order_count
+FROM basket_items a
+JOIN basket_items b
+    ON a.channel = b.channel
+   AND a.order_id = b.order_id
+   AND a.month_start = b.month_start
+   AND a.item_id < b.item_id
+GROUP BY a.month_start, a.item_id, b.item_id;

@@ -1,0 +1,43 @@
+-- Copyright (c) 2026, Alibaba Cloud and its affiliates.
+-- SPDX-License-Identifier: Apache-2.0
+
+-- A10: certify dormancy only with all 90 calendar days observable.
+-- Positive historical purchase evidence may precede the complete-coverage interval.
+WITH report_window AS (
+    SELECT report_as_of, observed_start, observed_end,
+           CAST(DATEADD(report_as_of, -89, 'dd') AS DATE) AS window_start,
+           report_as_of AS window_end
+    FROM pipeline_clock
+), coverage AS (
+    SELECT report_as_of, observed_start, observed_end, window_start, window_end,
+           CASE WHEN observed_start > window_end OR observed_end < window_start THEN 0
+                ELSE DATEDIFF(
+                    CASE WHEN observed_end < window_end THEN observed_end ELSE window_end END,
+                    CASE WHEN observed_start > window_start THEN observed_start ELSE window_start END,
+                    'dd') + 1 END AS covered_days
+    FROM report_window
+), dormant AS (
+    SELECT /*+ MAPJOIN(w) */ d.buyer_sk, w.report_as_of, w.window_start, w.window_end, w.covered_days,
+           MAX(CASE WHEN d.sold_date < w.window_start AND d.sold_date <= w.report_as_of
+                    THEN d.sold_date END) AS last_purchase_date,
+           SUM(CASE WHEN d.sold_date < w.window_start AND d.sold_date <= w.report_as_of
+                    THEN d.order_count END) AS observed_historical_order_count
+    FROM dws_customer_day d
+    CROSS JOIN coverage w
+    WHERE d.buyer_sk IS NOT NULL AND d.order_count > 0
+    GROUP BY d.buyer_sk, w.report_as_of, w.window_start, w.window_end, w.covered_days
+    HAVING MAX(CASE WHEN d.sold_date < w.window_start AND d.sold_date <= w.report_as_of
+                    THEN 1 ELSE 0 END) = 1
+       AND MAX(CASE WHEN d.sold_date >= w.window_start AND d.sold_date <= w.window_end
+                         AND d.sold_date >= w.observed_start AND d.sold_date <= w.observed_end
+                    THEN 1 ELSE 0 END) = 0
+)
+SELECT d.buyer_sk, p.customer_id, p.gender, p.state, p.income_band_sk,
+       CASE WHEN p.buyer_sk IS NULL THEN 'MISSING_PROFILE' ELSE 'PRESENT' END AS profile_status,
+       d.report_as_of, d.window_start, d.window_end, d.covered_days,
+       d.last_purchase_date,
+       DATEDIFF(d.report_as_of, d.last_purchase_date, 'dd') AS observed_recency_days,
+       d.observed_historical_order_count
+FROM dormant d
+LEFT JOIN dws_customer_profile p ON d.buyer_sk = p.buyer_sk
+WHERE d.covered_days = 90;

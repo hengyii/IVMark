@@ -1,0 +1,48 @@
+-- Copyright (c) 2026, Alibaba Cloud and its affiliates.
+-- SPDX-License-Identifier: Apache-2.0
+
+-- A09: purchase frequency includes fully refunded orders; anonymous buyers excluded.
+-- Recency is observed history, not a claim about dates before observed_start.
+WITH report_window AS (
+    SELECT report_as_of, observed_start, observed_end,
+           CAST(DATEADD(report_as_of, -89, 'dd') AS DATE) AS window_start,
+           report_as_of AS window_end
+    FROM pipeline_clock
+), coverage AS (
+    SELECT report_as_of, observed_start, observed_end, window_start, window_end,
+           CASE WHEN observed_start > window_end OR observed_end < window_start THEN 0
+                ELSE DATEDIFF(
+                    CASE WHEN observed_end < window_end THEN observed_end ELSE window_end END,
+                    CASE WHEN observed_start > window_start THEN observed_start ELSE window_start END,
+                    'dd') + 1 END AS covered_days
+    FROM report_window
+), customers AS (
+    SELECT /*+ MAPJOIN(w) */ d.buyer_sk, w.report_as_of, w.window_start, w.window_end, w.covered_days,
+           MAX(d.sold_date) AS last_purchase_date,
+           SUM(CASE WHEN d.sold_date >= w.window_start THEN d.order_count ELSE 0 END) AS observed_order_count,
+           SUM(CASE WHEN d.sold_date >= w.window_start THEN d.gross_known ELSE 0 END) AS gross_known,
+           SUM(CASE WHEN d.sold_date >= w.window_start THEN d.gross_unknown ELSE 0 END) AS gross_unknown,
+           SUM(CASE WHEN d.sold_date >= w.window_start THEN d.refund_known ELSE 0 END) AS refund_known,
+           SUM(CASE WHEN d.sold_date >= w.window_start THEN d.refund_unknown ELSE 0 END) AS refund_unknown,
+           SUM(CASE WHEN d.sold_date >= w.window_start THEN d.net_known ELSE 0 END) AS net_known
+    FROM dws_customer_day d
+    CROSS JOIN coverage w
+    WHERE d.buyer_sk IS NOT NULL AND d.order_count > 0
+      AND d.sold_date >= w.observed_start AND d.sold_date <= w.observed_end
+      AND d.sold_date <= w.report_as_of
+    GROUP BY d.buyer_sk, w.report_as_of, w.window_start, w.window_end, w.covered_days
+)
+SELECT c.buyer_sk, c.report_as_of, c.window_start, c.window_end, c.covered_days,
+       CASE WHEN c.covered_days = 90 THEN 'COMPLETE' ELSE 'PARTIAL' END AS coverage_status,
+       c.last_purchase_date,
+       DATEDIFF(c.report_as_of, c.last_purchase_date, 'dd') AS observed_recency_days,
+       c.observed_order_count,
+       CASE WHEN c.covered_days = 90 THEN c.observed_order_count END AS frequency_90d,
+       c.gross_known, c.gross_unknown,
+       CASE WHEN c.covered_days = 90 AND c.gross_unknown = 0 THEN c.gross_known END AS gross_total,
+       c.refund_known, c.refund_unknown,
+       CASE WHEN c.covered_days = 90 AND c.refund_unknown = 0 THEN c.refund_known END AS refund_total,
+       c.net_known,
+       CASE WHEN c.covered_days = 90 AND c.gross_unknown = 0 AND c.refund_unknown = 0
+            THEN c.net_known END AS monetary_90d
+FROM customers c;

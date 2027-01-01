@@ -1,0 +1,15 @@
+-- Copyright (c) 2026, Alibaba Cloud and its affiliates.
+-- SPDX-License-Identifier: Apache-2.0
+
+-- A14: exact top K (or all available pairs if fewer), with stable business-key ties.
+WITH ranked AS (
+    SELECT month_start, item_a, item_b, order_count,
+           ROW_NUMBER() OVER (
+               PARTITION BY month_start
+               ORDER BY order_count DESC, item_a ASC, item_b ASC
+           ) AS pair_rank
+    FROM dws_basket_pairs
+)
+SELECT r.month_start, r.item_a, r.item_b, r.order_count, r.pair_rank, CAST(10 AS BIGINT) AS top_k
+FROM ranked r
+WHERE r.pair_rank <= 10;

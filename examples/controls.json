@@ -1,0 +1,11 @@
+{
+  "clock": {
+    "report_as_of": "2003-03-31",
+    "observed_start": "2003-01-01",
+    "observed_end": "2003-04-03",
+    "top_k": 10,
+    "stock_max_age_days": 7
+  },
+  "calendar": {"start": "2003-01-01", "end": "2003-08-07"},
+  "expected_warehouses": [1, 2, 3, 4, 5]
+}

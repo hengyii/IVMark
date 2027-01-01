@@ -1,0 +1,10 @@
+-- Copyright (c) 2026, Alibaba Cloud and its affiliates.
+-- SPDX-License-Identifier: Apache-2.0
+
+SELECT customer_id,
+       COUNT(DISTINCT order_id) AS order_count,
+       COUNT(*) AS line_count,
+       SUM(CASE WHEN item_id IS NULL THEN 1 ELSE 0 END) AS unknown_item_count,
+       COLLECT_SET(item_id) AS item_ids
+FROM dwd_recent_store_sales
+GROUP BY customer_id;

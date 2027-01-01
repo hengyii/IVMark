@@ -1,0 +1,10 @@
+-- Copyright (c) 2026, Alibaba Cloud and its affiliates.
+-- SPDX-License-Identifier: Apache-2.0
+
+SELECT
+  CAST(a.hd_demo_sk AS BIGINT) AS hd_demo_sk,
+  CAST(a.hd_income_band_sk AS BIGINT) AS hd_income_band_sk,
+  CAST(a.hd_buy_potential AS STRING) AS hd_buy_potential,
+  CAST(a.hd_dep_count AS BIGINT) AS hd_dep_count,
+  CAST(a.hd_vehicle_count AS BIGINT) AS hd_vehicle_count
+FROM household_demographics a;

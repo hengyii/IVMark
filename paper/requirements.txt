@@ -1,0 +1,10 @@
+# Install the benchmark core separately. These dependencies are paper-only.
+pyodps>=0.12
+requests>=2
+sqlglot>=30,<31
+duckdb>=1
+matplotlib>=3
+pytest>=7
+jinja2>=3
+pyarrow>=14
+pandas>=1.5,<3

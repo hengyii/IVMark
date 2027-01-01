@@ -1,0 +1,62 @@
+-- THE TPC SOFTWARE IS AVAILABLE WITHOUT CHARGE FROM TPC.
+-- Derived from TPC-DS Tools 4.0.0, tools/tpcds.dst (hours).
+-- TPC End User License Agreement v2.2; see META-INF/tpc-ds-4.0.0/EULA.txt.
+--
+-- Legal Notice
+--
+-- This document and associated source code (the "Work") is a part of a
+-- benchmark specification maintained by the TPC.
+--
+-- The TPC reserves all right, title, and interest to the Work as provided
+-- under U.S. and international laws, including without limitation all patent
+-- and trademark rights therein.
+--
+-- No Warranty
+--
+-- 1.1 TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW, THE INFORMATION
+--     CONTAINED HEREIN IS PROVIDED "AS IS" AND WITH ALL FAULTS, AND THE
+--     AUTHORS AND DEVELOPERS OF THE WORK HEREBY DISCLAIM ALL OTHER
+--     WARRANTIES AND CONDITIONS, EITHER EXPRESS, IMPLIED OR STATUTORY,
+--     INCLUDING, BUT NOT LIMITED TO, ANY (IF ANY) IMPLIED WARRANTIES,
+--     DUTIES OR CONDITIONS OF MERCHANTABILITY, OF FITNESS FOR A PARTICULAR
+--     PURPOSE, OF ACCURACY OR COMPLETENESS OF RESPONSES, OF RESULTS, OF
+--     WORKMANLIKE EFFORT, OF LACK OF VIRUSES, AND OF LACK OF NEGLIGENCE.
+--     ALSO, THERE IS NO WARRANTY OR CONDITION OF TITLE, QUIET ENJOYMENT,
+--     QUIET POSSESSION, CORRESPONDENCE TO DESCRIPTION OR NON-INFRINGEMENT
+--     WITH REGARD TO THE WORK.
+-- 1.2 IN NO EVENT WILL ANY AUTHOR OR DEVELOPER OF THE WORK BE LIABLE TO
+--     ANY OTHER PARTY FOR ANY DAMAGES, INCLUDING BUT NOT LIMITED TO THE
+--     COST OF PROCURING SUBSTITUTE GOODS OR SERVICES, LOST PROFITS, LOSS
+--     OF USE, LOSS OF DATA, OR ANY INCIDENTAL, CONSEQUENTIAL, DIRECT,
+--     INDIRECT, OR SPECIAL DAMAGES WHETHER UNDER CONTRACT, TORT, WARRANTY,
+--     OR OTHERWISE, ARISING IN ANY WAY OUT OF THIS OR ANY OTHER AGREEMENT
+--     RELATING TO THE WORK, WHETHER OR NOT SUCH AUTHOR OR DEVELOPER HAD
+--     ADVANCE NOTICE OF THE POSSIBILITY OF SUCH DAMAGES.
+--
+-- Contributors:
+-- Gradient Systems
+
+0, AM, third, night, : 1, 0, 1
+1, AM, third, night, : 1, 0, 2
+2, AM, third, night, : 1, 0, 2
+3, AM, third, night, : 1, 0, 2
+4, AM, third, night, : 1, 0, 3
+5, AM, third, night, : 1, 0, 3
+6, AM, third, morning, breakfast: 1, 0, 3
+7, AM, first, morning, breakfast: 1, 0, 4
+8, AM, first, morning, breakfast: 1, 4, 4
+9, AM, first, morning, breakfast: 1, 8, 5
+10, AM, first, morning, : 1, 12, 5
+11, AM, first, morning, : 1, 7, 5
+12, PM, first, afternoon, lunch: 1, 8, 7
+13, PM, first, afternoon, lunch: 1, 9, 5
+14, PM, first, afternoon, lunch: 1, 12, 3
+15, PM, second, afternoon, : 1, 4, 4
+16, PM, second, afternoon, : 1, 4, 5
+17, PM, second, evening, dinner: 1, 12, 6
+18, PM, second, evening, dinner: 1, 8, 7
+19, PM, second, evening, dinner: 1, 8, 8
+20, PM, second, evening, : 1, 4, 7
+21, PM, second, evening, : 1, 0, 5
+22, PM, second, evening, : 1, 0, 3
+23, PM, third, evening, : 1, 0, 1

@@ -1,0 +1,16 @@
+-- Copyright (c) 2026, Alibaba Cloud and its affiliates.
+-- SPDX-License-Identifier: Apache-2.0
+
+-- S17: support is a positive count of purchase lines, not net money.
+-- Refunds never erase purchase membership; business keys span item versions.
+SELECT
+    item_id,
+    buyer_sk,
+    CAST(CONCAT(SUBSTR(CAST(sold_date AS STRING), 1, 7), '-01') AS DATE) AS month_start,
+    COUNT(*) AS supporting_line_count
+FROM dws_sales_lines
+WHERE item_id IS NOT NULL
+  AND buyer_sk IS NOT NULL
+  AND sold_date IS NOT NULL
+GROUP BY item_id, buyer_sk,
+         CAST(CONCAT(SUBSTR(CAST(sold_date AS STRING), 1, 7), '-01') AS DATE);

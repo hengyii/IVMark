@@ -1,0 +1,44 @@
+-- Copyright (c) 2026, Alibaba Cloud and its affiliates.
+-- SPDX-License-Identifier: Apache-2.0
+
+-- S27: the asserted observed interval supplies calendar zeros, not facts.
+-- Undated amounts remain in S09 and cannot be placed on this daily series.
+WITH channels AS (
+    SELECT 'store' AS channel
+    UNION ALL
+    SELECT 'catalog' AS channel
+    UNION ALL
+    SELECT 'web' AS channel
+), calendar AS (
+    SELECT /*+ MAPJOIN(c) */
+        CAST(d.d_date AS DATE) AS calendar_date,
+        CASE WHEN CAST(d.d_date AS DATE) >= c.observed_start
+                   AND CAST(d.d_date AS DATE) <= c.observed_end
+             THEN 1 ELSE 0 END AS covered
+    FROM dwd_date_dim d
+    CROSS JOIN pipeline_clock c
+    WHERE CAST(d.d_date AS DATE) >= c.observed_start
+      AND CAST(d.d_date AS DATE) <= c.report_as_of
+), dense_days AS (
+    SELECT /*+ MAPJOIN(ch) */
+        ch.channel AS channel,
+        cal.calendar_date AS calendar_date,
+        cal.covered AS covered
+    FROM channels ch
+    CROSS JOIN calendar cal
+)
+SELECT
+    d.channel AS channel,
+    d.calendar_date AS calendar_date,
+    CAST(CONCAT(SUBSTR(CAST(d.calendar_date AS STRING), 1, 7), '-01') AS DATE) AS month_start,
+    d.covered AS covered,
+    CASE WHEN s.channel IS NULL AND d.covered = 1 THEN 0 ELSE s.order_count END AS order_count,
+    CASE WHEN s.channel IS NULL AND d.covered = 1 THEN 0 ELSE s.gross_known END AS gross_known,
+    CASE WHEN s.channel IS NULL AND d.covered = 1 THEN 0 ELSE s.gross_unknown END AS gross_unknown,
+    CASE WHEN s.channel IS NULL AND d.covered = 1 THEN 0 ELSE s.refund_known END AS refund_known,
+    CASE WHEN s.channel IS NULL AND d.covered = 1 THEN 0 ELSE s.refund_unknown END AS refund_unknown,
+    CASE WHEN s.channel IS NULL AND d.covered = 1 THEN 0 ELSE s.net_known END AS net_known
+FROM dense_days d
+LEFT JOIN dws_channel_day s
+    ON d.channel = s.channel
+   AND d.calendar_date = s.sold_date;

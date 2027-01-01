@@ -1,0 +1,14 @@
+-- Copyright (c) 2026, Alibaba Cloud and its affiliates.
+-- SPDX-License-Identifier: Apache-2.0
+
+SELECT
+  CAST(a.cd_demo_sk AS BIGINT) AS cd_demo_sk,
+  CAST(a.cd_gender AS STRING) AS cd_gender,
+  CAST(a.cd_marital_status AS STRING) AS cd_marital_status,
+  CAST(a.cd_education_status AS STRING) AS cd_education_status,
+  CAST(a.cd_purchase_estimate AS BIGINT) AS cd_purchase_estimate,
+  CAST(a.cd_credit_rating AS STRING) AS cd_credit_rating,
+  CAST(a.cd_dep_count AS BIGINT) AS cd_dep_count,
+  CAST(a.cd_dep_employed_count AS BIGINT) AS cd_dep_employed_count,
+  CAST(a.cd_dep_college_count AS BIGINT) AS cd_dep_college_count
+FROM customer_demographics a;

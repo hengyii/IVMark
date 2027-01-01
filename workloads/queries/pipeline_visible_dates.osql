@@ -1,0 +1,5 @@
+-- Clock helper MV: append-only dates <= report_as_of (+1 row per day).
+SELECT /*+ MAPJOIN(c) */ CAST(d.d_date AS DATE) AS dt
+FROM dwd_date_dim d
+CROSS JOIN pipeline_clock c
+WHERE CAST(d.d_date AS DATE) <= c.report_as_of;

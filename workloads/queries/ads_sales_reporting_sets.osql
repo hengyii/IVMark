@@ -1,0 +1,36 @@
+-- Copyright (c) 2026, Alibaba Cloud and its affiliates.
+-- SPDX-License-Identifier: Apache-2.0
+
+WITH monthly_sales AS (
+    SELECT
+        CASE WHEN sold_date IS NOT NULL
+             THEN CAST(CONCAT(SUBSTR(CAST(sold_date AS STRING), 1, 7), '-01') AS DATE)
+        END AS month_start,
+        channel,
+        category_id,
+        line_count,
+        gross_known,
+        gross_unknown
+    FROM dws_historical_category_day
+)
+SELECT
+    month_start,
+    channel,
+    category_id,
+    GROUPING(month_start) AS month_grouped,
+    GROUPING(channel) AS channel_grouped,
+    GROUPING(category_id) AS category_grouped,
+    COALESCE(SUM(line_count), 0) AS line_count,
+    COALESCE(SUM(gross_known), 0) AS gross_known,
+    COALESCE(SUM(gross_unknown), 0) AS gross_unknown,
+    CASE WHEN COALESCE(SUM(gross_unknown), 0) = 0
+         THEN COALESCE(SUM(gross_known), 0)
+    END AS gross_total
+FROM monthly_sales
+GROUP BY GROUPING SETS (
+    (month_start, channel, category_id),
+    (month_start, channel),
+    (month_start, category_id),
+    (month_start),
+    ()
+);

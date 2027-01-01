@@ -1,0 +1,456 @@
+{
+  "nodes": {
+    "dwd_customer": {
+      "id": "D01",
+      "depends_on": []
+    },
+    "dwd_customer_address": {
+      "id": "D02",
+      "depends_on": []
+    },
+    "dwd_item": {
+      "id": "D03",
+      "depends_on": []
+    },
+    "dwd_store": {
+      "id": "D04",
+      "depends_on": []
+    },
+    "dwd_call_center": {
+      "id": "D05",
+      "depends_on": []
+    },
+    "dwd_web_site": {
+      "id": "D06",
+      "depends_on": []
+    },
+    "dwd_web_page": {
+      "id": "D07",
+      "depends_on": []
+    },
+    "dwd_warehouse": {
+      "id": "D08",
+      "depends_on": []
+    },
+    "dwd_promotion": {
+      "id": "D09",
+      "depends_on": []
+    },
+    "dwd_catalog_page": {
+      "id": "D10",
+      "depends_on": []
+    },
+    "dwd_date_dim": {
+      "id": "D11",
+      "depends_on": [],
+      "static": true
+    },
+    "dwd_time_dim": {
+      "id": "D12",
+      "depends_on": [],
+      "static": true
+    },
+    "dwd_customer_demographics": {
+      "id": "D13",
+      "depends_on": [],
+      "static": true
+    },
+    "dwd_household_demographics": {
+      "id": "D14",
+      "depends_on": [],
+      "static": true
+    },
+    "dwd_income_band": {
+      "id": "D15",
+      "depends_on": [],
+      "static": true
+    },
+    "dwd_reason": {
+      "id": "D16",
+      "depends_on": [],
+      "static": true
+    },
+    "dwd_ship_mode": {
+      "id": "D17",
+      "depends_on": [],
+      "static": true
+    },
+    "dwd_store_sales": {
+      "id": "D18",
+      "depends_on": []
+    },
+    "dwd_catalog_sales": {
+      "id": "D19",
+      "depends_on": []
+    },
+    "dwd_web_sales": {
+      "id": "D20",
+      "depends_on": []
+    },
+    "dwd_store_returns": {
+      "id": "D21",
+      "depends_on": []
+    },
+    "dwd_catalog_returns": {
+      "id": "D22",
+      "depends_on": []
+    },
+    "dwd_web_returns": {
+      "id": "D23",
+      "depends_on": []
+    },
+    "dwd_inventory": {
+      "id": "D24",
+      "depends_on": []
+    },
+    "dws_sales_lines": {
+      "id": "S01",
+      "depends_on": [
+        "dwd_catalog_sales",
+        "dwd_store_sales",
+        "dwd_web_sales",
+        "pipeline_visible_dates"
+      ],
+      "target_key": [
+        "channel",
+        "order_id",
+        "line_number"
+      ]
+    },
+    "dws_return_lines": {
+      "id": "S02",
+      "depends_on": [
+        "dwd_catalog_returns",
+        "dwd_store_returns",
+        "dwd_web_returns",
+        "pipeline_visible_dates"
+      ]
+    },
+    "dws_sales_orders": {
+      "id": "S03",
+      "depends_on": [
+        "dws_sales_lines"
+      ]
+    },
+    "dws_return_orders": {
+      "id": "S04",
+      "depends_on": [
+        "dws_return_lines"
+      ]
+    },
+    "dws_order_reconciliation": {
+      "id": "S05",
+      "depends_on": [
+        "dws_return_orders",
+        "dws_sales_orders"
+      ]
+    },
+    "dws_return_attribution": {
+      "id": "S06",
+      "depends_on": [
+        "dws_return_lines",
+        "dws_sales_lines"
+      ],
+      "target_key": [
+        "channel",
+        "order_id",
+        "line_number"
+      ]
+    },
+    "dws_item_day_sales": {
+      "id": "S07",
+      "depends_on": [
+        "dws_sales_lines"
+      ]
+    },
+    "dws_historical_category_day": {
+      "id": "S08",
+      "depends_on": [
+        "dwd_item",
+        "dws_item_day_sales"
+      ]
+    },
+    "dws_channel_day": {
+      "id": "S09",
+      "depends_on": [
+        "dws_order_reconciliation"
+      ]
+    },
+    "dws_store_day": {
+      "id": "S10",
+      "depends_on": [
+        "dwd_store",
+        "dws_order_reconciliation"
+      ]
+    },
+    "dws_promotion_day": {
+      "id": "S11",
+      "depends_on": [
+        "dws_sales_lines"
+      ]
+    },
+    "dws_return_reason_day": {
+      "id": "S13",
+      "depends_on": [
+        "dwd_reason",
+        "dws_return_lines"
+      ]
+    },
+    "dws_customer_day": {
+      "id": "S14",
+      "depends_on": [
+        "dws_order_reconciliation"
+      ]
+    },
+    "dws_customer_month": {
+      "id": "S15",
+      "depends_on": [
+        "dws_customer_day"
+      ]
+    },
+    "dws_customer_profile": {
+      "id": "S16",
+      "depends_on": [
+        "dwd_customer",
+        "dwd_customer_address",
+        "dwd_customer_demographics",
+        "dwd_household_demographics",
+        "dwd_income_band"
+      ]
+    },
+    "dws_item_customer_month": {
+      "id": "S17",
+      "depends_on": [
+        "dws_sales_lines"
+      ]
+    },
+    "dws_basket_pairs": {
+      "id": "S18",
+      "depends_on": [
+        "dws_sales_lines"
+      ]
+    },
+    "dws_inventory_observations": {
+      "id": "S19",
+      "depends_on": [
+        "dwd_inventory"
+      ]
+    },
+    "dws_inventory_latest": {
+      "id": "S20",
+      "depends_on": [
+        "dws_inventory_observations",
+        "pipeline_visible_dates"
+      ]
+    },
+    "dws_inventory_network": {
+      "id": "S21",
+      "depends_on": [
+        "dws_inventory_latest",
+        "dws_inventory_observations"
+      ]
+    },
+    "dws_warehouse_demand_day": {
+      "id": "S22",
+      "depends_on": [
+        "dws_sales_lines"
+      ]
+    },
+    "dws_item_demand_28d": {
+      "id": "S23",
+      "depends_on": [
+        "dws_warehouse_demand_day",
+        "pipeline_window_28d"
+      ]
+    },
+    "dws_current_item": {
+      "id": "S24",
+      "depends_on": [
+        "dwd_item"
+      ]
+    },
+    "dws_current_category_day": {
+      "id": "S25",
+      "depends_on": [
+        "dws_current_item",
+        "dws_item_day_sales"
+      ]
+    },
+    "dws_item_month": {
+      "id": "S26",
+      "depends_on": [
+        "dws_item_day_sales"
+      ]
+    },
+    "dws_channel_calendar": {
+      "id": "S27",
+      "depends_on": [
+        "dwd_date_dim",
+        "dws_channel_day"
+      ]
+    },
+    "ads_channel_month": {
+      "id": "A01",
+      "depends_on": [
+        "dws_channel_day"
+      ],
+      "result_semantics": "tie-permitted-argmax"
+    },
+    "ads_event_day_cashflow": {
+      "id": "A04",
+      "depends_on": [
+        "dws_channel_day",
+        "dws_return_reason_day"
+      ]
+    },
+    "ads_current_category_top_items": {
+      "id": "A05",
+      "depends_on": [
+        "dws_current_item",
+        "dws_item_month"
+      ]
+    },
+    "ads_historical_category_share": {
+      "id": "A06",
+      "depends_on": [
+        "dws_historical_category_day"
+      ]
+    },
+    "ads_current_category_share": {
+      "id": "A07",
+      "depends_on": [
+        "dws_current_category_day"
+      ]
+    },
+    "ads_store_month_growth": {
+      "id": "A08",
+      "depends_on": [
+        "dws_store_day"
+      ]
+    },
+    "ads_customer_rfm": {
+      "id": "A09",
+      "depends_on": [
+        "dws_customer_day"
+      ]
+    },
+    "ads_dormant_customers": {
+      "id": "A10",
+      "depends_on": [
+        "dws_customer_day",
+        "dws_customer_profile"
+      ]
+    },
+    "ads_multichannel_customers": {
+      "id": "A11",
+      "depends_on": [
+        "dws_customer_day"
+      ]
+    },
+    "ads_customer_segment_month": {
+      "id": "A12",
+      "depends_on": [
+        "dws_customer_month",
+        "dws_customer_profile"
+      ]
+    },
+    "ads_item_buyer_penetration": {
+      "id": "A13",
+      "depends_on": [
+        "dws_customer_month",
+        "dws_item_customer_month"
+      ]
+    },
+    "ads_basket_pair_ranking": {
+      "id": "A14",
+      "depends_on": [
+        "dws_basket_pairs"
+      ]
+    },
+    "ads_item_stock_alerts": {
+      "id": "A17",
+      "depends_on": [
+        "dws_current_item",
+        "dws_inventory_latest",
+        "dws_inventory_network",
+        "dws_item_demand_28d"
+      ]
+    },
+    "ads_channel_trend": {
+      "id": "A19",
+      "depends_on": [
+        "dws_channel_calendar",
+        "pipeline_visible_dates"
+      ]
+    },
+    "ads_sales_reporting_sets": {
+      "id": "A20",
+      "depends_on": [
+        "dws_historical_category_day"
+      ]
+    },
+    "ads_customer_channel_cube": {
+      "id": "A21",
+      "depends_on": [
+        "dws_customer_day",
+        "dws_customer_profile"
+      ]
+    },
+    "ads_customer_channel_sets": {
+      "id": "A22",
+      "depends_on": [
+        "dws_customer_day"
+      ]
+    },
+    "ads_order_item_collections": {
+      "id": "A27",
+      "depends_on": [
+        "dws_sales_lines"
+      ],
+      "result_semantics": "arbitrary-member"
+    },
+    "ads_monthly_buyer_reach": {
+      "id": "A28",
+      "depends_on": [
+        "dws_sales_lines"
+      ],
+      "result_semantics": "approximate"
+    },
+    "dwd_recent_store_sales": {
+      "id": "dwd_recent_store_sales",
+      "depends_on": [
+        "pipeline_visible_dates",
+        "pipeline_window_28d"
+      ],
+      "result_semantics": "exact"
+    },
+    "dws_recent_customer_items": {
+      "id": "dws_recent_customer_items",
+      "depends_on": [
+        "dwd_recent_store_sales"
+      ],
+      "result_semantics": "unordered-array-membership"
+    },
+    "ads_recent_customer_top10": {
+      "id": "ads_recent_customer_top10",
+      "depends_on": [
+        "dws_recent_customer_items"
+      ],
+      "result_semantics": "tie-permitted-top-k"
+    },
+    "pipeline_visible_dates": {
+      "id": "C01",
+      "depends_on": [
+        "dwd_date_dim"
+      ],
+      "helper": true
+    },
+    "pipeline_window_28d": {
+      "id": "C02",
+      "depends_on": [
+        "dwd_date_dim"
+      ],
+      "helper": true
+    }
+  }
+}

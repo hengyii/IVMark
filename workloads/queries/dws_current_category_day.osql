@@ -1,0 +1,16 @@
+-- Copyright (c) 2026, Alibaba Cloud and its affiliates.
+-- SPDX-License-Identifier: Apache-2.0
+
+-- S25: restate historical sales under current categories, retaining missing
+-- and inactive dimension matches in a single UNCLASSIFIED category bucket.
+SELECT
+    s.channel AS channel,
+    COALESCE(i.category_id, 'UNCLASSIFIED') AS category_id,
+    MAX(i.category_name) AS category_name,
+    s.sold_date AS sold_date,
+    SUM(COALESCE(s.line_count, 0)) AS line_count,
+    SUM(COALESCE(s.gross_known, 0)) AS gross_known,
+    SUM(COALESCE(s.gross_unknown, 0)) AS gross_unknown
+FROM dws_item_day_sales s
+LEFT JOIN dws_current_item i ON s.item_id = i.item_id
+GROUP BY s.channel, COALESCE(i.category_id, 'UNCLASSIFIED'), s.sold_date;

@@ -1,0 +1,54 @@
+DLMV-Bench Java generator assembly (jar-with-dependencies)
+
+This inventory identifies the third-party Maven artifacts unpacked into the
+assembly. The associated license texts are in this directory. Copyright
+statements in the original source distributions continue to apply.
+
+com.google.guava:guava:30.1.1-jre
+  Apache-2.0; see Apache-2.0.txt. Copyright The Guava Authors; the source
+  files contain individual notices and years.
+  Selected concurrent utilities include public-domain material from JSR-166
+  by Doug Lea and contributors, as identified by their source notices. See
+  CC0-1.0.txt for the dedication cited in those notices.
+  The MurmurHash3 code is credited to Austin Appleby and identified as public
+  domain in the Guava source notices.
+  Guava also embeds Public Suffix List data in PublicSuffixPatterns.java.
+  The upstream list is distributed under MPL-2.0; see
+  Public-Suffix-List-MPL-2.0.txt. Corresponding source is available in the
+  exact Guava source archive below (PublicSuffixPatterns.java); the upstream
+  public suffix list is also available from https://publicsuffix.org/list/.
+  Source: https://repo.maven.apache.org/maven2/com/google/guava/guava/30.1.1-jre/guava-30.1.1-jre-sources.jar
+
+com.google.guava:failureaccess:1.0.1
+  Copyright (C) 2018 The Guava Authors.
+  Apache-2.0; see Apache-2.0.txt.
+
+com.google.guava:listenablefuture:9999.0-empty-to-avoid-conflict-with-guava
+  Apache-2.0; see Apache-2.0.txt. Compatibility artifact containing no code;
+  the ListenableFuture class is supplied by the Guava artifact above.
+
+com.google.errorprone:error_prone_annotations:2.5.1
+  Apache-2.0; see Apache-2.0.txt. Copyright The Error Prone Authors; the
+  source files contain individual notices and years.
+
+com.google.j2objc:j2objc-annotations:1.3
+  Apache-2.0; see Apache-2.0.txt. Individual source files carry the applicable
+  notices, including Copyright 2012 Google Inc. All Rights Reserved.
+
+com.google.code.findbugs:jsr305:3.0.2
+  The Maven POM declares Apache-2.0; see Apache-2.0.txt. The JSR-305 reference
+  implementation also carries Copyright (c) 2007-2009, JSR305 expert group.
+  All rights reserved. See JSR-305-BSD-3-Clause.txt.
+  javax.annotation.concurrent.GuardedBy, Immutable, NotThreadSafe, and
+  ThreadSafe: Copyright (c) 2005 Brian Goetz. The original source identifies
+  the official home as http://www.jcip.net and the license as Creative Commons
+  Attribution 2.5; see CC-BY-2.5.txt. These classes have not been modified.
+  Source: https://repo.maven.apache.org/maven2/com/google/code/findbugs/jsr305/3.0.2/jsr305-3.0.2-sources.jar
+
+org.checkerframework:checker-qual:3.8.0
+  Copyright 2004-present by the Checker Framework developers.
+  MIT; see Checker-Qual-MIT.txt (the original qualifier artifact's license).
+
+info.picocli:picocli:4.7.6
+  Copyright 2017 Remko Popma.
+  Apache-2.0; see Apache-2.0.txt.

@@ -1,0 +1,19 @@
+-- Copyright (c) 2026, Alibaba Cloud and its affiliates.
+-- SPDX-License-Identifier: Apache-2.0
+
+-- S15: active_days counts distinct dates across all channels, not channel-days.
+SELECT
+    buyer_sk,
+    CAST(CONCAT(SUBSTR(CAST(sold_date AS STRING), 1, 7), '-01') AS DATE) AS month_start,
+    SUM(COALESCE(order_count, 0)) AS order_count,
+    COUNT(DISTINCT sold_date) AS active_days,
+    COUNT(DISTINCT channel) AS channel_count,
+    SUM(COALESCE(gross_known, 0)) AS gross_known,
+    SUM(COALESCE(gross_unknown, 0)) AS gross_unknown,
+    SUM(COALESCE(refund_known, 0)) AS refund_known,
+    SUM(COALESCE(refund_unknown, 0)) AS refund_unknown,
+    SUM(COALESCE(net_known, 0)) AS net_known
+FROM dws_customer_day
+WHERE buyer_sk IS NOT NULL
+GROUP BY buyer_sk,
+         CAST(CONCAT(SUBSTR(CAST(sold_date AS STRING), 1, 7), '-01') AS DATE);

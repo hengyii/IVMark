@@ -1,0 +1,60 @@
+-- Copyright (c) 2026, Alibaba Cloud and its affiliates.
+-- SPDX-License-Identifier: Apache-2.0
+
+WITH
+source_rows AS (
+SELECT
+  a.cadr_address_id AS a_cadr_address_id,
+  a.cadr_street_number AS a_cadr_street_number,
+  a.cadr_street_name1 AS a_cadr_street_name1,
+  a.cadr_street_name2 AS a_cadr_street_name2,
+  a.cadr_street_type AS a_cadr_street_type,
+  a.cadr_suitnumber AS a_cadr_suitnumber,
+  a.cadr_city AS a_cadr_city,
+  a.cadr_county AS a_cadr_county,
+  a.cadr_state AS a_cadr_state,
+  a.cadr_zip AS a_cadr_zip,
+  a.cadr_country AS a_cadr_country,
+  a.gmt_offset AS a_gmt_offset,
+  a.location_type AS a_location_type,
+  GET_JSON_OBJECT(a.source_null_mask, '$.null_columns') AS null_columns
+FROM s_customer_address a
+WHERE (a.op_type IS NULL OR a.op_type <> 'D')
+),
+expressions_1 AS (
+SELECT
+  a_cadr_address_id,
+  a_cadr_street_number,
+  a_cadr_street_name1,
+  a_cadr_street_name2,
+  a_cadr_street_type,
+  a_cadr_suitnumber,
+  a_cadr_city,
+  a_cadr_county,
+  a_cadr_state,
+  a_cadr_zip,
+  a_cadr_country,
+  a_gmt_offset,
+  a_location_type,
+  null_columns,
+  ((CAST((ASCII(SUBSTR(a_cadr_address_id, 1, 1)) - 65) AS BIGINT) * 1 + CAST((ASCII(SUBSTR(a_cadr_address_id, 2, 1)) - 65) AS BIGINT) * 16 + CAST((ASCII(SUBSTR(a_cadr_address_id, 3, 1)) - 65) AS BIGINT) * 256 + CAST((ASCII(SUBSTR(a_cadr_address_id, 4, 1)) - 65) AS BIGINT) * 4096 + CAST((ASCII(SUBSTR(a_cadr_address_id, 5, 1)) - 65) AS BIGINT) * 65536 + CAST((ASCII(SUBSTR(a_cadr_address_id, 6, 1)) - 65) AS BIGINT) * 1048576 + CAST((ASCII(SUBSTR(a_cadr_address_id, 7, 1)) - 65) AS BIGINT) * 16777216 + CAST((ASCII(SUBSTR(a_cadr_address_id, 8, 1)) - 65) AS BIGINT) * 268435456) * 4294967296 + (CAST((ASCII(SUBSTR(a_cadr_address_id, 9, 1)) - 65) AS BIGINT) * 1 + CAST((ASCII(SUBSTR(a_cadr_address_id, 10, 1)) - 65) AS BIGINT) * 16 + CAST((ASCII(SUBSTR(a_cadr_address_id, 11, 1)) - 65) AS BIGINT) * 256 + CAST((ASCII(SUBSTR(a_cadr_address_id, 12, 1)) - 65) AS BIGINT) * 4096 + CAST((ASCII(SUBSTR(a_cadr_address_id, 13, 1)) - 65) AS BIGINT) * 65536 + CAST((ASCII(SUBSTR(a_cadr_address_id, 14, 1)) - 65) AS BIGINT) * 1048576 + CAST((ASCII(SUBSTR(a_cadr_address_id, 15, 1)) - 65) AS BIGINT) * 16777216 + CAST((ASCII(SUBSTR(a_cadr_address_id, 16, 1)) - 65) AS BIGINT) * 268435456)) AS expr_001,
+  CASE WHEN a_cadr_street_name1 IS NULL OR a_cadr_street_name2 IS NULL THEN NULL ELSE CONCAT(a_cadr_street_name1, ' ', a_cadr_street_name2) END AS expr_002
+FROM source_rows
+)
+SELECT
+  CAST(CASE WHEN INSTR(null_columns, '"ca_address_sk"') > 0 THEN NULL ELSE expr_001 END AS BIGINT) AS ca_address_sk,
+  CAST(CASE WHEN INSTR(null_columns, '"ca_address_id"') > 0 THEN NULL ELSE a_cadr_address_id END AS STRING) AS ca_address_id,
+  CAST(CASE WHEN INSTR(null_columns, '"ca_address_street_num"') > 0 THEN NULL ELSE a_cadr_street_number END AS STRING) AS ca_street_number,
+  CAST(CASE WHEN INSTR(null_columns, '"ca_address_street_name"') > 0 THEN NULL ELSE expr_002 END AS STRING) AS ca_street_name,
+  CAST(CASE WHEN INSTR(null_columns, '"ca_address_street_type"') > 0 THEN NULL ELSE a_cadr_street_type END AS STRING) AS ca_street_type,
+  CAST(CASE WHEN INSTR(null_columns, '"ca_address_suite_num"') > 0 THEN NULL ELSE a_cadr_suitnumber END AS STRING) AS ca_suite_number,
+  CAST(CASE WHEN INSTR(null_columns, '"ca_address_city"') > 0 THEN NULL ELSE a_cadr_city END AS STRING) AS ca_city,
+  CAST(CASE WHEN INSTR(null_columns, '"ca_address_county"') > 0 THEN NULL ELSE a_cadr_county END AS STRING) AS ca_county,
+  CAST(CASE WHEN INSTR(null_columns, '"ca_address_state"') > 0 THEN NULL ELSE a_cadr_state END AS STRING) AS ca_state,
+  CAST(CASE WHEN INSTR(null_columns, '"ca_address_zip"') > 0 THEN NULL ELSE a_cadr_zip END AS STRING) AS ca_zip,
+  CAST(CASE WHEN INSTR(null_columns, '"ca_address_country"') > 0 THEN NULL ELSE a_cadr_country END AS STRING) AS ca_country,
+  CAST(CASE WHEN INSTR(null_columns, '"ca_address_gmt_offset"') > 0 THEN NULL ELSE a_gmt_offset END AS DECIMAL(5,2)) AS ca_gmt_offset,
+  CAST(CASE WHEN INSTR(null_columns, '"ca_location_type"') > 0 THEN NULL ELSE a_location_type END AS STRING) AS ca_location_type,
+  CAST(expr_001 AS BIGINT) AS bench_key,
+  CAST(a_cadr_address_id AS STRING) AS bench_id
+FROM expressions_1;

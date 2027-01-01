@@ -1,0 +1,8 @@
+-- Copyright (c) 2026, Alibaba Cloud and its affiliates.
+-- SPDX-License-Identifier: Apache-2.0
+
+SELECT
+  CAST(a.ib_income_band_sk AS BIGINT) AS ib_income_band_sk,
+  CAST(a.ib_lower_bound AS BIGINT) AS ib_lower_bound,
+  CAST(a.ib_upper_bound AS BIGINT) AS ib_upper_bound
+FROM income_band a;

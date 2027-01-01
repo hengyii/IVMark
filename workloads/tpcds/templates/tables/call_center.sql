@@ -1,0 +1,37 @@
+-- TPC-DS call_center —— **全列**，列名/顺序/类型与源表逐列核对一致。
+-- SCD 维表：按 cc_rec_start_date（DATE 类型）切分，每轮追加新版本并改属性列。
+--
+CREATE TABLE ${prefix}call_center (
+    cc_call_center_sk   BIGINT NOT NULL,
+    cc_call_center_id   CHAR(16) NOT NULL,
+    cc_rec_start_date   DATE,
+    cc_rec_end_date     DATE,
+    cc_closed_date_sk   BIGINT,
+    cc_open_date_sk     BIGINT,
+    cc_name             VARCHAR(50),
+    cc_class            VARCHAR(50),
+    cc_employees        BIGINT,
+    cc_sq_ft            BIGINT,
+    cc_hours            CHAR(20),
+    cc_manager          VARCHAR(40),
+    cc_mkt_id           BIGINT,
+    cc_mkt_class        CHAR(50),
+    cc_mkt_desc         VARCHAR(100),
+    cc_market_manager   VARCHAR(40),
+    cc_division         BIGINT,
+    cc_division_name    VARCHAR(50),
+    cc_company          BIGINT,
+    cc_company_name     CHAR(50),
+    cc_street_number    CHAR(10),
+    cc_street_name      VARCHAR(60),
+    cc_street_type      CHAR(15),
+    cc_suite_number     CHAR(10),
+    cc_city             VARCHAR(60),
+    cc_county           VARCHAR(30),
+    cc_state            CHAR(2),
+    cc_zip              CHAR(10),
+    cc_country          VARCHAR(20),
+    cc_gmt_offset       DECIMAL(5,2),
+    cc_tax_percentage   DECIMAL(5,2),
+    PRIMARY KEY (cc_call_center_sk)
+);

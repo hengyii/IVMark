@@ -1,0 +1,14 @@
+{
+  "description": "SF100 batch-volume and operation-mix sensitivity sweeps (Section 5.4)",
+  "topology": "workloads/topo.json",
+  "scale_factor": 100,
+  "seed": 42,
+  "lookback_days": 7,
+  "sweeps": [
+    { "name": "0.1pct_mix", "delta_fraction": 0.001, "insert_update_delete_ratio": [70, 20, 10] },
+    { "name": "10pct_mix",  "delta_fraction": 0.10,  "insert_update_delete_ratio": [70, 20, 10] },
+    { "name": "1pct_ins",   "delta_fraction": 0.01,  "insert_update_delete_ratio": [100, 0, 0] },
+    { "name": "1pct_upd",   "delta_fraction": 0.01,  "insert_update_delete_ratio": [0, 100, 0] },
+    { "name": "1pct_del",   "delta_fraction": 0.01,  "insert_update_delete_ratio": [0, 0, 100] }
+  ]
+}

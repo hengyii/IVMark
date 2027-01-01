@@ -1,0 +1,25 @@
+THE TPC SOFTWARE IS AVAILABLE WITHOUT CHARGE FROM TPC.
+
+IVMark
+Copyright (c) 2026, Alibaba Cloud and its affiliates.
+Licensed under the Apache License, Version 2.0, except for the third-party materials listed below.
+
+Third-party material included in the source tree
+
+The Java generator includes code adapted from trinodb/tpcds 1.2 (b2252a62e56d71081c9956b197ab37df32c322d4), licensed under Apache-2.0. Original copyright and license notices in retained source files remain applicable.
+
+The 58 distribution resources in generator/src/main/resources/com/aliyun/odps/ivmark/distribution are modified data files derived directly from the Transaction Processing Performance Council (TPC) TPC-DS Tools 4.0.0 package. The original TPC rights and contributor notices are retained in the resources. The complete TPC End User License Agreement v2.2 is provided in generator/src/main/resources/META-INF/tpc-ds-4.0.0/EULA.txt and in the Java distributions at META-INF/tpc-ds-4.0.0/EULA.txt. These data files are distributed subject to that agreement, not under the project's Apache-2.0 license. No fee may be charged for distribution of the TPC materials.
+
+The distributions were split into individual ISO-8859-1 files and adapted to the Java field and weight layouts. The malformed country record and the malformed zero-weight terminator from the 4.0.0 compiled index are not included. This project does not claim to be an official or calibrated TPC-DS implementation.
+
+The TPC-DI experiment SQL models and source-reading schemas are adapted from openivm/ivm-bench at revision 68a71f750909780e1dc791bfe51764782916d628. Copyright (c) 2026 Raki. They are distributed under the MIT license retained in paper/experiments/tpcdi/models/LICENSE.openivm. The models are a derived research workload, not an official TPC-DI result or a certified implementation.
+
+TPC-DI DIGen and PDGF binaries, dictionaries and raw generated input files are not distributed here. Users must obtain and use the official generator under its applicable terms. The bundled synthetic analytics outputs are partial research measurements, not personal or production data; their manifest states missing stages and disclosure boundaries.
+
+The ZIP-to-GMT mapping in generator/src/main/java/com/aliyun/odps/ivmark/row/generator/StaticRowGenerator.java also contains TPC material. The original tools/s_zip_to_gmt.c matches the SHA-256 recorded in that Java file and is present in the TPC-DS Tools 4.0.0 archive. The ordered ZIP upper bounds and offsets were extracted into Java. That material is subject to the TPC EULA v2.2; the original legal and contributor notice is retained in META-INF/tpc-ds-4.0.0/ZIP-TO-GMT-NOTICE.txt in the generator resources and Java distributions.
+
+Third-party software bundled in the Java assembly
+
+The generator jar-with-dependencies includes Guava, FailureAccess, the empty ListenableFuture artifact, Error Prone annotations, J2ObjC annotations, JSR-305 annotations, Checker Framework qualifiers, and picocli. The version-specific inventory and license texts are in third_party/java and are copied to META-INF/ivmark/third-party in the assembly. The ordinary generator JAR does not embed these dependency artifacts. Build and test tools, Python dependencies, and platform SDKs obtained separately are not distributed in the Java assembly.
+
+The root Apache-2.0 license does not replace the licenses or notices of bundled dependencies or upstream benchmark resources. Public release requires a completed third-party license review, including the applicable TPC release labeling and materials present in the chosen source snapshot or Git history.

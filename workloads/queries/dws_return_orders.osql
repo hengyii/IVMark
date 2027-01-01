@@ -1,0 +1,12 @@
+-- Copyright (c) 2026, Alibaba Cloud and its affiliates.
+-- SPDX-License-Identifier: Apache-2.0
+
+-- S04: aggregate refunds independently of sales to avoid fanout.
+SELECT
+    channel,
+    order_id,
+    COUNT(*) AS return_line_count,
+    SUM(COALESCE(refund, 0)) AS refund_known,
+    SUM(CASE WHEN refund IS NULL THEN 1 ELSE 0 END) AS refund_unknown
+FROM dws_return_lines
+GROUP BY channel, order_id;

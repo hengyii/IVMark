@@ -1,0 +1,25 @@
+-- Copyright (c) 2026, Alibaba Cloud and its affiliates.
+-- SPDX-License-Identifier: Apache-2.0
+
+-- A13: positive support establishes membership; line multiplicity is not buyer count.
+WITH memberships AS (
+    SELECT item_id, buyer_sk, month_start
+    FROM dws_item_customer_month
+    WHERE buyer_sk IS NOT NULL AND supporting_line_count > 0
+    GROUP BY item_id, buyer_sk, month_start
+), item_buyers AS (
+    SELECT item_id, month_start, COUNT(*) AS item_buyer_count
+    FROM memberships
+    GROUP BY item_id, month_start
+), month_buyers AS (
+    SELECT month_start, COUNT(DISTINCT buyer_sk) AS known_buyer_count
+    FROM dws_customer_month
+    WHERE buyer_sk IS NOT NULL AND order_count > 0
+    GROUP BY month_start
+)
+SELECT i.item_id, i.month_start, i.item_buyer_count, m.known_buyer_count,
+       CASE WHEN m.known_buyer_count > 0
+            THEN 1.0 * i.item_buyer_count / m.known_buyer_count END AS buyer_penetration
+FROM item_buyers i
+LEFT JOIN month_buyers m
+  ON (i.month_start <=> m.month_start);

@@ -1,0 +1,14 @@
+{
+  "version": "benchmark-data-v1",
+  "scale": 1,
+  "seed": 42,
+  "example": 12,
+  "cdc": {
+    "groups": ["catalog_orders", "store_orders", "web_orders"],
+    "profile": "C-etl",
+    "delta_size": "S3",
+    "round_granularity": "day",
+    "lookback_days": 7,
+    "intensity": "1"
+  }
+}

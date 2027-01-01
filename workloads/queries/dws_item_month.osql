@@ -1,0 +1,15 @@
+-- Copyright (c) 2026, Alibaba Cloud and its affiliates.
+-- SPDX-License-Identifier: Apache-2.0
+
+-- S26: only additive line and monetary statistics roll up from item/day.
+SELECT
+    channel,
+    item_sk,
+    item_id,
+    CAST(CONCAT(SUBSTR(CAST(sold_date AS STRING), 1, 7), '-01') AS DATE) AS month_start,
+    SUM(COALESCE(line_count, 0)) AS line_count,
+    SUM(COALESCE(gross_known, 0)) AS gross_known,
+    SUM(COALESCE(gross_unknown, 0)) AS gross_unknown
+FROM dws_item_day_sales
+GROUP BY channel, item_sk, item_id,
+         CAST(CONCAT(SUBSTR(CAST(sold_date AS STRING), 1, 7), '-01') AS DATE);

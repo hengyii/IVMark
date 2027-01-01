@@ -1,0 +1,13 @@
+-- Copyright (c) 2026, Alibaba Cloud and its affiliates.
+-- SPDX-License-Identifier: Apache-2.0
+
+WITH ranked AS (
+    SELECT customer_id, order_count, line_count, unknown_item_count,
+           ROW_NUMBER() OVER (ORDER BY order_count DESC) AS customer_rank,
+           item_ids
+    FROM dws_recent_customer_items
+)
+SELECT customer_id, order_count, line_count, unknown_item_count,
+       customer_rank, item_ids
+FROM ranked
+WHERE customer_rank <= 10;

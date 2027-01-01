@@ -1,0 +1,29 @@
+-- Copyright (c) 2026, Alibaba Cloud and its affiliates.
+-- SPDX-License-Identifier: Apache-2.0
+
+-- A06: categories as recorded on the historical sale item version.
+WITH categories AS (
+    SELECT channel,
+           CAST(CONCAT(SUBSTR(CAST(sold_date AS STRING), 1, 7), '-01') AS DATE) AS month_start,
+           category_id, MAX(category_name) AS category_name,
+           SUM(line_count) AS line_count,
+           SUM(gross_known) AS gross_known,
+           SUM(gross_unknown) AS gross_unknown
+    FROM dws_historical_category_day
+    GROUP BY channel, category_id,
+             CAST(CONCAT(SUBSTR(CAST(sold_date AS STRING), 1, 7), '-01') AS DATE)
+), shares AS (
+    SELECT channel, month_start, category_id, category_name,
+           line_count, gross_known, gross_unknown,
+           SUM(gross_known) OVER (PARTITION BY channel, month_start) AS month_gross_known,
+           SUM(gross_unknown) OVER (PARTITION BY channel, month_start) AS month_gross_unknown
+    FROM categories
+)
+SELECT channel, month_start, category_id, category_name, line_count,
+       gross_known, gross_unknown,
+       CASE WHEN gross_unknown = 0 THEN gross_known END AS gross_total,
+       month_gross_known, month_gross_unknown,
+       CASE WHEN month_gross_unknown = 0 THEN month_gross_known END AS month_gross_total,
+       CASE WHEN month_gross_unknown = 0 AND month_gross_known <> 0
+            THEN 1.0 * gross_known / month_gross_known END AS gross_share
+FROM shares;

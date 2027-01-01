@@ -1,0 +1,67 @@
+-- Copyright (c) 2026, Alibaba Cloud and its affiliates.
+-- SPDX-License-Identifier: Apache-2.0
+
+-- A19: ROWS is calendar-safe because S27 is unique and dense by channel/date.
+-- Also verify row count, calendar span, and coverage before emitting complete results.
+WITH rolling AS (
+    SELECT /*+ MAPJOIN(v) */ d.channel, d.calendar_date, d.month_start, d.covered,
+           COUNT(*) OVER (PARTITION BY d.channel ORDER BY d.calendar_date ROWS BETWEEN 6 PRECEDING AND CURRENT ROW) AS rows_7d,
+           MIN(d.calendar_date) OVER (PARTITION BY d.channel ORDER BY d.calendar_date ROWS BETWEEN 6 PRECEDING AND CURRENT ROW) AS first_date_7d,
+           SUM(d.covered) OVER (PARTITION BY d.channel ORDER BY d.calendar_date ROWS BETWEEN 6 PRECEDING AND CURRENT ROW) AS covered_days_7d,
+           SUM(d.order_count) OVER (PARTITION BY d.channel ORDER BY d.calendar_date ROWS BETWEEN 6 PRECEDING AND CURRENT ROW) AS order_count_known_7d,
+           SUM(d.gross_known) OVER (PARTITION BY d.channel ORDER BY d.calendar_date ROWS BETWEEN 6 PRECEDING AND CURRENT ROW) AS gross_known_7d,
+           SUM(d.gross_unknown) OVER (PARTITION BY d.channel ORDER BY d.calendar_date ROWS BETWEEN 6 PRECEDING AND CURRENT ROW) AS gross_unknown_7d,
+           SUM(d.refund_known) OVER (PARTITION BY d.channel ORDER BY d.calendar_date ROWS BETWEEN 6 PRECEDING AND CURRENT ROW) AS refund_known_7d,
+           SUM(d.refund_unknown) OVER (PARTITION BY d.channel ORDER BY d.calendar_date ROWS BETWEEN 6 PRECEDING AND CURRENT ROW) AS refund_unknown_7d,
+           SUM(d.net_known) OVER (PARTITION BY d.channel ORDER BY d.calendar_date ROWS BETWEEN 6 PRECEDING AND CURRENT ROW) AS net_known_7d,
+           COUNT(*) OVER (PARTITION BY d.channel, d.month_start ORDER BY d.calendar_date ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS rows_mtd,
+           MIN(d.calendar_date) OVER (PARTITION BY d.channel, d.month_start ORDER BY d.calendar_date ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS first_date_mtd,
+           SUM(d.covered) OVER (PARTITION BY d.channel, d.month_start ORDER BY d.calendar_date ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS covered_days_mtd,
+           SUM(d.order_count) OVER (PARTITION BY d.channel, d.month_start ORDER BY d.calendar_date ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS order_count_known_mtd,
+           SUM(d.gross_known) OVER (PARTITION BY d.channel, d.month_start ORDER BY d.calendar_date ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS gross_known_mtd,
+           SUM(d.gross_unknown) OVER (PARTITION BY d.channel, d.month_start ORDER BY d.calendar_date ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS gross_unknown_mtd,
+           SUM(d.refund_known) OVER (PARTITION BY d.channel, d.month_start ORDER BY d.calendar_date ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS refund_known_mtd,
+           SUM(d.refund_unknown) OVER (PARTITION BY d.channel, d.month_start ORDER BY d.calendar_date ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS refund_unknown_mtd,
+           SUM(d.net_known) OVER (PARTITION BY d.channel, d.month_start ORDER BY d.calendar_date ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS net_known_mtd
+    FROM dws_channel_calendar d
+    JOIN pipeline_visible_dates v
+      ON d.calendar_date = v.dt
+), validated AS (
+    SELECT channel, calendar_date, month_start, covered,
+           rows_7d, first_date_7d, covered_days_7d,
+           order_count_known_7d, gross_known_7d, gross_unknown_7d,
+           refund_known_7d, refund_unknown_7d, net_known_7d,
+           rows_mtd, first_date_mtd, covered_days_mtd,
+           order_count_known_mtd, gross_known_mtd, gross_unknown_mtd,
+           refund_known_mtd, refund_unknown_mtd, net_known_mtd,
+           CASE WHEN rows_7d = 7 AND covered_days_7d = 7
+                      AND DATEDIFF(calendar_date, first_date_7d, 'dd') = 6
+                THEN 1 ELSE 0 END AS coverage_complete_7d,
+           CASE WHEN first_date_mtd = month_start
+                      AND rows_mtd = DATEDIFF(calendar_date, month_start, 'dd') + 1
+                      AND covered_days_mtd = DATEDIFF(calendar_date, month_start, 'dd') + 1
+                THEN 1 ELSE 0 END AS coverage_complete_mtd
+    FROM rolling
+)
+SELECT channel, calendar_date, month_start, covered,
+       rows_7d, first_date_7d, covered_days_7d, coverage_complete_7d,
+       order_count_known_7d,
+       CASE WHEN coverage_complete_7d = 1 THEN order_count_known_7d END AS order_count_7d,
+       gross_known_7d, gross_unknown_7d,
+       CASE WHEN coverage_complete_7d = 1 AND gross_unknown_7d = 0 THEN gross_known_7d END AS gross_total_7d,
+       refund_known_7d, refund_unknown_7d,
+       CASE WHEN coverage_complete_7d = 1 AND refund_unknown_7d = 0 THEN refund_known_7d END AS refund_total_7d,
+       net_known_7d,
+       CASE WHEN coverage_complete_7d = 1 AND gross_unknown_7d = 0 AND refund_unknown_7d = 0
+            THEN net_known_7d END AS net_total_7d,
+       rows_mtd, first_date_mtd, covered_days_mtd, coverage_complete_mtd,
+       order_count_known_mtd,
+       CASE WHEN coverage_complete_mtd = 1 THEN order_count_known_mtd END AS order_count_mtd,
+       gross_known_mtd, gross_unknown_mtd,
+       CASE WHEN coverage_complete_mtd = 1 AND gross_unknown_mtd = 0 THEN gross_known_mtd END AS gross_total_mtd,
+       refund_known_mtd, refund_unknown_mtd,
+       CASE WHEN coverage_complete_mtd = 1 AND refund_unknown_mtd = 0 THEN refund_known_mtd END AS refund_total_mtd,
+       net_known_mtd,
+       CASE WHEN coverage_complete_mtd = 1 AND gross_unknown_mtd = 0 AND refund_unknown_mtd = 0
+            THEN net_known_mtd END AS net_total_mtd
+FROM validated;

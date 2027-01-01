@@ -1,0 +1,46 @@
+-- Copyright (c) 2026, Alibaba Cloud and its affiliates.
+-- SPDX-License-Identifier: Apache-2.0
+
+-- Any unknown competitor invalidates the entire partition's exact ranking.
+WITH items AS (
+    SELECT channel, month_start, item_id,
+           SUM(line_count) AS line_count,
+           SUM(gross_known) AS gross_known,
+           SUM(gross_unknown) AS gross_unknown
+    FROM dws_item_month
+    GROUP BY channel, month_start, item_id
+), classified AS (
+    SELECT m.channel, m.month_start, m.item_id,
+           COALESCE(i.category_id, 'UNCLASSIFIED') AS category_id,
+           COALESCE(i.category_name, 'UNCLASSIFIED') AS category_name,
+           i.item_name, COALESCE(i.item_status, 'UNCLASSIFIED') AS item_status,
+           m.line_count, m.gross_known, m.gross_unknown
+    FROM items m
+    LEFT JOIN dws_current_item i
+      ON (m.item_id <=> i.item_id)
+), ranked AS (
+    SELECT channel, month_start, item_id, category_id, category_name,
+           item_name, item_status, line_count, gross_known, gross_unknown,
+           SUM(gross_unknown) OVER (
+               PARTITION BY month_start, channel, category_id
+           ) AS partition_gross_unknown,
+           ROW_NUMBER() OVER (
+               PARTITION BY month_start, channel, category_id
+               ORDER BY CASE WHEN gross_unknown = 0 THEN 0 ELSE 1 END,
+                        CASE WHEN gross_unknown = 0 THEN gross_known END DESC,
+                        item_id ASC
+           ) AS candidate_rank
+    FROM classified
+)
+SELECT r.channel, r.month_start, r.category_id, r.category_name,
+       r.item_id, r.item_name, r.item_status, r.line_count,
+       r.gross_known, r.gross_unknown,
+       CASE WHEN r.gross_unknown = 0 THEN r.gross_known END AS gross_total,
+       CASE WHEN r.gross_unknown = 0 THEN 'COMPLETE' ELSE 'INCOMPLETE' END AS amount_status,
+       r.partition_gross_unknown,
+       CASE WHEN r.partition_gross_unknown = 0 THEN 'COMPLETE' ELSE 'INCOMPLETE_PARTITION' END AS ranking_status,
+       CASE WHEN r.partition_gross_unknown = 0 THEN r.candidate_rank END AS item_rank,
+       CAST(10 AS BIGINT) AS top_k
+FROM ranked r
+WHERE (r.partition_gross_unknown = 0 AND r.candidate_rank <= 10)
+   OR r.partition_gross_unknown <> 0;

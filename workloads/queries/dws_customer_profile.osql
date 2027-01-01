@@ -1,0 +1,23 @@
+-- Copyright (c) 2026, Alibaba Cloud and its affiliates.
+-- SPDX-License-Identifier: Apache-2.0
+
+-- S16: current profile; unknown reference attributes remain NULL.
+-- dependent_count is the current household's hd_dep_count.
+SELECT
+    c.bench_key AS buyer_sk,
+    c.bench_id AS customer_id,
+    a.ca_city AS city,
+    a.ca_state AS state,
+    a.ca_country AS country,
+    cd.cd_gender AS gender,
+    cd.cd_marital_status AS marital_status,
+    cd.cd_education_status AS education_status,
+    hd.hd_income_band_sk AS income_band_sk,
+    ib.ib_lower_bound AS income_lower,
+    ib.ib_upper_bound AS income_upper,
+    hd.hd_dep_count AS dependent_count
+FROM dwd_customer c
+LEFT JOIN dwd_customer_address a ON c.c_current_addr_sk = a.bench_key
+LEFT JOIN dwd_customer_demographics cd ON c.c_current_cdemo_sk = cd.cd_demo_sk
+LEFT JOIN dwd_household_demographics hd ON c.c_current_hdemo_sk = hd.hd_demo_sk
+LEFT JOIN dwd_income_band ib ON hd.hd_income_band_sk = ib.ib_income_band_sk;

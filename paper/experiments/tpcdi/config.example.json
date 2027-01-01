@@ -1,0 +1,31 @@
+{
+  "platform": "odps",
+  "scales": [10, 100],
+  "project": "YOUR_PROJECT",
+  "endpoint": "https://YOUR_ODPS_ENDPOINT",
+  "secrets": {
+    "access_id_env": "ODPS_ACCESS_ID",
+    "access_key_env": "ODPS_ACCESS_KEY"
+  },
+  "prefix": "tpcdi_example_run",
+  "sql_workers": 12,
+  "upload_workers": 8,
+  "timeout_seconds": 7200,
+  "deadline_hours": 48,
+  "source": "official_digen_1_1_0",
+  "input_dirs": {"10": "sf10", "100": "sf100"},
+  "workload": "openivm_standard_50",
+  "batches": [1, 2, 3],
+  "row_limit": null,
+  "compare_results": false,
+  "upload_mode": "staged_arrow",
+  "hints": {
+    "odps.sql.type.system.odps2": "true",
+    "odps.sql.decimal.odps2": "true",
+    "odps.sql.hive.compatible": "true",
+    "odps.sql.dlmv.rcd.enabled": "true",
+    "odps.sql.enable.non.pk.delta.live.mv": "true",
+    "odps.sql.timezone": "UTC"
+  },
+  "engine_version_note": "No odps.task.major.version default; choose it explicitly in hints only if appropriate for your deployment."
+}

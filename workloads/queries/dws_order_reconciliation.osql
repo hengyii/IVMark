@@ -1,0 +1,28 @@
+-- Copyright (c) 2026, Alibaba Cloud and its affiliates.
+-- SPDX-License-Identifier: Apache-2.0
+
+-- S05: only an absent refund group is synthesized as zero.
+SELECT
+    s.channel AS channel,
+    s.order_id AS order_id,
+    s.sold_date AS sold_date,
+    s.buyer_sk AS buyer_sk,
+    s.store_sk AS store_sk,
+    s.line_count AS line_count,
+    CAST(1 AS BIGINT) AS order_count,
+    s.quantity_known AS quantity_known,
+    s.quantity_unknown AS quantity_unknown,
+    s.gross_known AS gross_known,
+    s.gross_unknown AS gross_unknown,
+    CASE WHEN r.return_line_count IS NULL THEN 0
+         ELSE r.return_line_count END AS return_line_count,
+    CASE WHEN r.return_line_count IS NULL THEN 0
+         ELSE r.refund_known END AS refund_known,
+    CASE WHEN r.return_line_count IS NULL THEN 0
+         ELSE r.refund_unknown END AS refund_unknown,
+    s.gross_known - CASE WHEN r.return_line_count IS NULL THEN 0
+                        ELSE r.refund_known END AS net_known
+FROM dws_sales_orders s
+LEFT JOIN dws_return_orders r
+    ON s.channel = r.channel
+   AND (s.order_id <=> r.order_id);

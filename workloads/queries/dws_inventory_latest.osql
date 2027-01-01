@@ -1,0 +1,33 @@
+-- Copyright (c) 2026, Alibaba Cloud and its affiliates.
+-- SPDX-License-Identifier: Apache-2.0
+
+-- S20: rank all eligible observations before inspecting quantity.
+-- STALE takes precedence over UNKNOWN_QTY; the NULL quantity is retained.
+WITH ranked AS (
+    -- Equi-join against append-only visible dates before ranking observations.
+    SELECT /*+ MAPJOIN(v) */
+        i.item_id AS item_id,
+        i.warehouse_sk AS warehouse_sk,
+        i.inventory_date AS inventory_date,
+        i.quantity AS quantity,
+        ROW_NUMBER() OVER (
+            PARTITION BY i.item_id, i.warehouse_sk
+            ORDER BY i.inventory_date DESC
+        ) AS observation_rank
+    FROM dws_inventory_observations i
+    JOIN pipeline_visible_dates v
+      ON i.inventory_date = v.dt
+)
+SELECT /*+ MAPJOIN(c) */
+    r.item_id,
+    r.warehouse_sk,
+    r.inventory_date,
+    r.quantity,
+    DATEDIFF(c.report_as_of, r.inventory_date, 'dd') AS age_days,
+    CASE WHEN DATEDIFF(c.report_as_of, r.inventory_date, 'dd') > 7 THEN 'STALE'
+         WHEN r.quantity IS NULL THEN 'UNKNOWN_QTY'
+         WHEN r.quantity = 0 THEN 'OBSERVED_ZERO'
+         ELSE 'OBSERVED_POSITIVE' END AS observation_status
+FROM ranked r
+CROSS JOIN pipeline_clock c
+WHERE r.observation_rank = 1;

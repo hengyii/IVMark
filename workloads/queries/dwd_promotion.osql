@@ -1,0 +1,111 @@
+-- Copyright (c) 2026, Alibaba Cloud and its affiliates.
+-- SPDX-License-Identifier: Apache-2.0
+
+WITH
+source_rows AS (
+SELECT
+  a.prom_promotion_id AS a_prom_promotion_id,
+  a.prom_start_date AS a_prom_start_date,
+  a.prom_end_date AS a_prom_end_date,
+  a.item_id AS a_item_id,
+  a.source_item_version AS a_source_item_version,
+  a.prom_cost AS a_prom_cost,
+  a.prom_response_target AS a_prom_response_target,
+  a.prom_promotion_name AS a_prom_promotion_name,
+  a.prom_channel_dmail AS a_prom_channel_dmail,
+  a.prom_channel_email AS a_prom_channel_email,
+  a.prom_channel_catalog AS a_prom_channel_catalog,
+  a.prom_channel_tv AS a_prom_channel_tv,
+  a.prom_channel_radio AS a_prom_channel_radio,
+  a.prom_channel_press AS a_prom_channel_press,
+  a.prom_channel_event AS a_prom_channel_event,
+  a.prom_channel_demo AS a_prom_channel_demo,
+  a.prom_channel_details AS a_prom_channel_details,
+  a.prom_purpose AS a_prom_purpose,
+  a.prom_discount_active AS a_prom_discount_active,
+  GET_JSON_OBJECT(a.source_null_mask, '$.null_columns') AS null_columns
+FROM s_promotion a
+WHERE (a.op_type IS NULL OR a.op_type <> 'D')
+),
+expressions_1 AS (
+SELECT
+  a_prom_promotion_id,
+  a_prom_start_date,
+  a_prom_end_date,
+  a_item_id,
+  a_source_item_version,
+  a_prom_cost,
+  a_prom_response_target,
+  a_prom_promotion_name,
+  a_prom_channel_dmail,
+  a_prom_channel_email,
+  a_prom_channel_catalog,
+  a_prom_channel_tv,
+  a_prom_channel_radio,
+  a_prom_channel_press,
+  a_prom_channel_event,
+  a_prom_channel_demo,
+  a_prom_channel_details,
+  a_prom_purpose,
+  a_prom_discount_active,
+  null_columns,
+  ((CAST((ASCII(SUBSTR(a_prom_promotion_id, 1, 1)) - 65) AS BIGINT) * 1 + CAST((ASCII(SUBSTR(a_prom_promotion_id, 2, 1)) - 65) AS BIGINT) * 16 + CAST((ASCII(SUBSTR(a_prom_promotion_id, 3, 1)) - 65) AS BIGINT) * 256 + CAST((ASCII(SUBSTR(a_prom_promotion_id, 4, 1)) - 65) AS BIGINT) * 4096 + CAST((ASCII(SUBSTR(a_prom_promotion_id, 5, 1)) - 65) AS BIGINT) * 65536 + CAST((ASCII(SUBSTR(a_prom_promotion_id, 6, 1)) - 65) AS BIGINT) * 1048576 + CAST((ASCII(SUBSTR(a_prom_promotion_id, 7, 1)) - 65) AS BIGINT) * 16777216 + CAST((ASCII(SUBSTR(a_prom_promotion_id, 8, 1)) - 65) AS BIGINT) * 268435456) * 4294967296 + (CAST((ASCII(SUBSTR(a_prom_promotion_id, 9, 1)) - 65) AS BIGINT) * 1 + CAST((ASCII(SUBSTR(a_prom_promotion_id, 10, 1)) - 65) AS BIGINT) * 16 + CAST((ASCII(SUBSTR(a_prom_promotion_id, 11, 1)) - 65) AS BIGINT) * 256 + CAST((ASCII(SUBSTR(a_prom_promotion_id, 12, 1)) - 65) AS BIGINT) * 4096 + CAST((ASCII(SUBSTR(a_prom_promotion_id, 13, 1)) - 65) AS BIGINT) * 65536 + CAST((ASCII(SUBSTR(a_prom_promotion_id, 14, 1)) - 65) AS BIGINT) * 1048576 + CAST((ASCII(SUBSTR(a_prom_promotion_id, 15, 1)) - 65) AS BIGINT) * 16777216 + CAST((ASCII(SUBSTR(a_prom_promotion_id, 16, 1)) - 65) AS BIGINT) * 268435456)) AS expr_001,
+  (DATEDIFF(CAST(SUBSTR(CAST(a_prom_start_date AS STRING), 1, 10) AS DATE), DATE '1970-01-01', 'dd') + 2440588) AS expr_002,
+  (DATEDIFF(CAST(SUBSTR(CAST(a_prom_end_date AS STRING), 1, 10) AS DATE), DATE '1970-01-01', 'dd') + 2440588) AS expr_003,
+  ((CAST((ASCII(SUBSTR(a_item_id, 1, 1)) - 65) AS BIGINT) * 1 + CAST((ASCII(SUBSTR(a_item_id, 2, 1)) - 65) AS BIGINT) * 16 + CAST((ASCII(SUBSTR(a_item_id, 3, 1)) - 65) AS BIGINT) * 256 + CAST((ASCII(SUBSTR(a_item_id, 4, 1)) - 65) AS BIGINT) * 4096 + CAST((ASCII(SUBSTR(a_item_id, 5, 1)) - 65) AS BIGINT) * 65536 + CAST((ASCII(SUBSTR(a_item_id, 6, 1)) - 65) AS BIGINT) * 1048576 + CAST((ASCII(SUBSTR(a_item_id, 7, 1)) - 65) AS BIGINT) * 16777216 + CAST((ASCII(SUBSTR(a_item_id, 8, 1)) - 65) AS BIGINT) * 268435456) * 4294967296 + (CAST((ASCII(SUBSTR(a_item_id, 9, 1)) - 65) AS BIGINT) * 1 + CAST((ASCII(SUBSTR(a_item_id, 10, 1)) - 65) AS BIGINT) * 16 + CAST((ASCII(SUBSTR(a_item_id, 11, 1)) - 65) AS BIGINT) * 256 + CAST((ASCII(SUBSTR(a_item_id, 12, 1)) - 65) AS BIGINT) * 4096 + CAST((ASCII(SUBSTR(a_item_id, 13, 1)) - 65) AS BIGINT) * 65536 + CAST((ASCII(SUBSTR(a_item_id, 14, 1)) - 65) AS BIGINT) * 1048576 + CAST((ASCII(SUBSTR(a_item_id, 15, 1)) - 65) AS BIGINT) * 16777216 + CAST((ASCII(SUBSTR(a_item_id, 16, 1)) - 65) AS BIGINT) * 268435456)) AS expr_004,
+  CAST(a_prom_response_target AS BIGINT) AS expr_006
+FROM source_rows
+),
+expressions_2 AS (
+SELECT
+  a_prom_promotion_id,
+  a_prom_start_date,
+  a_prom_end_date,
+  a_item_id,
+  a_source_item_version,
+  a_prom_cost,
+  a_prom_response_target,
+  a_prom_promotion_name,
+  a_prom_channel_dmail,
+  a_prom_channel_email,
+  a_prom_channel_catalog,
+  a_prom_channel_tv,
+  a_prom_channel_radio,
+  a_prom_channel_press,
+  a_prom_channel_event,
+  a_prom_channel_demo,
+  a_prom_channel_details,
+  a_prom_purpose,
+  a_prom_discount_active,
+  null_columns,
+  expr_001,
+  expr_002,
+  expr_003,
+  expr_004,
+  expr_006,
+  CASE WHEN expr_004 IS NULL OR a_source_item_version IS NULL THEN NULL WHEN a_source_item_version <= (CASE expr_004 % 6 WHEN 1 THEN 1 WHEN 2 THEN 2 WHEN 4 THEN 3 END) THEN expr_004 + a_source_item_version - 1 ELSE -(expr_004 * 1000000 + a_source_item_version) END AS expr_005
+FROM expressions_1
+)
+SELECT
+  CAST(CASE WHEN INSTR(null_columns, '"p_promo_sk"') > 0 THEN NULL ELSE expr_001 END AS BIGINT) AS p_promo_sk,
+  CAST(CASE WHEN INSTR(null_columns, '"p_promo_id"') > 0 THEN NULL ELSE a_prom_promotion_id END AS STRING) AS p_promo_id,
+  CAST(CASE WHEN INSTR(null_columns, '"p_start_date_id"') > 0 THEN NULL ELSE expr_002 END AS BIGINT) AS p_start_date_sk,
+  CAST(CASE WHEN INSTR(null_columns, '"p_end_date_id"') > 0 THEN NULL ELSE expr_003 END AS BIGINT) AS p_end_date_sk,
+  CAST(CASE WHEN INSTR(null_columns, '"p_item_sk"') > 0 THEN NULL ELSE expr_005 END AS BIGINT) AS p_item_sk,
+  CAST(CASE WHEN INSTR(null_columns, '"p_cost"') > 0 THEN NULL ELSE a_prom_cost END AS DECIMAL(15,2)) AS p_cost,
+  CAST(CASE WHEN INSTR(null_columns, '"p_response_target"') > 0 THEN NULL ELSE expr_006 END AS BIGINT) AS p_response_target,
+  CAST(CASE WHEN INSTR(null_columns, '"p_promo_name"') > 0 THEN NULL ELSE a_prom_promotion_name END AS STRING) AS p_promo_name,
+  CAST(CASE WHEN INSTR(null_columns, '"p_channel_dmail"') > 0 THEN NULL ELSE a_prom_channel_dmail END AS STRING) AS p_channel_dmail,
+  CAST(CASE WHEN INSTR(null_columns, '"p_channel_email"') > 0 THEN NULL ELSE a_prom_channel_email END AS STRING) AS p_channel_email,
+  CAST(CASE WHEN INSTR(null_columns, '"p_channel_catalog"') > 0 THEN NULL ELSE a_prom_channel_catalog END AS STRING) AS p_channel_catalog,
+  CAST(CASE WHEN INSTR(null_columns, '"p_channel_tv"') > 0 THEN NULL ELSE a_prom_channel_tv END AS STRING) AS p_channel_tv,
+  CAST(CASE WHEN INSTR(null_columns, '"p_channel_radio"') > 0 THEN NULL ELSE a_prom_channel_radio END AS STRING) AS p_channel_radio,
+  CAST(CASE WHEN INSTR(null_columns, '"p_channel_press"') > 0 THEN NULL ELSE a_prom_channel_press END AS STRING) AS p_channel_press,
+  CAST(CASE WHEN INSTR(null_columns, '"p_channel_event"') > 0 THEN NULL ELSE a_prom_channel_event END AS STRING) AS p_channel_event,
+  CAST(CASE WHEN INSTR(null_columns, '"p_channel_demo"') > 0 THEN NULL ELSE a_prom_channel_demo END AS STRING) AS p_channel_demo,
+  CAST(CASE WHEN INSTR(null_columns, '"p_channel_details"') > 0 THEN NULL ELSE a_prom_channel_details END AS STRING) AS p_channel_details,
+  CAST(CASE WHEN INSTR(null_columns, '"p_purpose"') > 0 THEN NULL ELSE a_prom_purpose END AS STRING) AS p_purpose,
+  CAST(CASE WHEN INSTR(null_columns, '"p_discount_active"') > 0 THEN NULL ELSE a_prom_discount_active END AS STRING) AS p_discount_active,
+  CAST(expr_001 AS BIGINT) AS bench_key,
+  CAST(a_prom_promotion_id AS STRING) AS bench_id
+FROM expressions_2;

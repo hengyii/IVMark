@@ -1,0 +1,11 @@
+{
+  "target": {
+    "endpoint": "https://service.cn-shanghai.maxcompute.aliyun.com/api",
+    "project": "YOUR_ODPS_PROJECT",
+    "schema": null
+  },
+  "secrets": {
+    "access_id_env": "MC_ACCESS_ID",
+    "access_key_env": "MC_ACCESS_KEY"
+  }
+}

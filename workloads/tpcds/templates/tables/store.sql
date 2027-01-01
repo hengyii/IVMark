@@ -1,0 +1,35 @@
+-- TPC-DS store —— **全列**，列名/顺序/类型与源表逐列核对一致。
+-- SCD 维表：按 s_rec_start_date（DATE 类型）切分，每轮追加新版本并改属性列。
+--
+CREATE TABLE ${prefix}store (
+    s_store_sk           BIGINT NOT NULL,
+    s_store_id           CHAR(16) NOT NULL,
+    s_rec_start_date     DATE,
+    s_rec_end_date       DATE,
+    s_closed_date_sk     BIGINT,
+    s_store_name         VARCHAR(50),
+    s_number_employees   BIGINT,
+    s_floor_space        BIGINT,
+    s_hours              CHAR(20),
+    s_manager            VARCHAR(40),
+    s_market_id          BIGINT,
+    s_geography_class    VARCHAR(100),
+    s_market_desc        VARCHAR(100),
+    s_market_manager     VARCHAR(40),
+    s_division_id        BIGINT,
+    s_division_name      VARCHAR(50),
+    s_company_id         BIGINT,
+    s_company_name       VARCHAR(50),
+    s_street_number      VARCHAR(10),
+    s_street_name        VARCHAR(60),
+    s_street_type        CHAR(15),
+    s_suite_number       CHAR(10),
+    s_city               VARCHAR(60),
+    s_county             VARCHAR(30),
+    s_state              CHAR(2),
+    s_zip                CHAR(10),
+    s_country            VARCHAR(20),
+    s_gmt_offset         DECIMAL(5,2),
+    s_tax_precentage     DECIMAL(5,2),
+    PRIMARY KEY (s_store_sk)
+);

@@ -1,0 +1,60 @@
+-- Copyright (c) 2026, Alibaba Cloud and its affiliates.
+-- SPDX-License-Identifier: Apache-2.0
+
+WITH
+source_rows AS (
+SELECT
+  a.wrhs_warehouse_id AS a_wrhs_warehouse_id,
+  a.wrhs_warehouse_desc AS a_wrhs_warehouse_desc,
+  a.wrhs_warehouse_sq_ft AS a_wrhs_warehouse_sq_ft,
+  a.street_number AS a_street_number,
+  a.street_name AS a_street_name,
+  a.street_type AS a_street_type,
+  a.suite_number AS a_suite_number,
+  a.city AS a_city,
+  a.county AS a_county,
+  a.state AS a_state,
+  a.zip AS a_zip,
+  a.country AS a_country,
+  a.gmt_offset AS a_gmt_offset,
+  GET_JSON_OBJECT(a.source_null_mask, '$.null_columns') AS null_columns
+FROM s_warehouse a
+WHERE (a.op_type IS NULL OR a.op_type <> 'D')
+),
+expressions_1 AS (
+SELECT
+  a_wrhs_warehouse_id,
+  a_wrhs_warehouse_desc,
+  a_wrhs_warehouse_sq_ft,
+  a_street_number,
+  a_street_name,
+  a_street_type,
+  a_suite_number,
+  a_city,
+  a_county,
+  a_state,
+  a_zip,
+  a_country,
+  a_gmt_offset,
+  null_columns,
+  ((CAST((ASCII(SUBSTR(a_wrhs_warehouse_id, 1, 1)) - 65) AS BIGINT) * 1 + CAST((ASCII(SUBSTR(a_wrhs_warehouse_id, 2, 1)) - 65) AS BIGINT) * 16 + CAST((ASCII(SUBSTR(a_wrhs_warehouse_id, 3, 1)) - 65) AS BIGINT) * 256 + CAST((ASCII(SUBSTR(a_wrhs_warehouse_id, 4, 1)) - 65) AS BIGINT) * 4096 + CAST((ASCII(SUBSTR(a_wrhs_warehouse_id, 5, 1)) - 65) AS BIGINT) * 65536 + CAST((ASCII(SUBSTR(a_wrhs_warehouse_id, 6, 1)) - 65) AS BIGINT) * 1048576 + CAST((ASCII(SUBSTR(a_wrhs_warehouse_id, 7, 1)) - 65) AS BIGINT) * 16777216 + CAST((ASCII(SUBSTR(a_wrhs_warehouse_id, 8, 1)) - 65) AS BIGINT) * 268435456) * 4294967296 + (CAST((ASCII(SUBSTR(a_wrhs_warehouse_id, 9, 1)) - 65) AS BIGINT) * 1 + CAST((ASCII(SUBSTR(a_wrhs_warehouse_id, 10, 1)) - 65) AS BIGINT) * 16 + CAST((ASCII(SUBSTR(a_wrhs_warehouse_id, 11, 1)) - 65) AS BIGINT) * 256 + CAST((ASCII(SUBSTR(a_wrhs_warehouse_id, 12, 1)) - 65) AS BIGINT) * 4096 + CAST((ASCII(SUBSTR(a_wrhs_warehouse_id, 13, 1)) - 65) AS BIGINT) * 65536 + CAST((ASCII(SUBSTR(a_wrhs_warehouse_id, 14, 1)) - 65) AS BIGINT) * 1048576 + CAST((ASCII(SUBSTR(a_wrhs_warehouse_id, 15, 1)) - 65) AS BIGINT) * 16777216 + CAST((ASCII(SUBSTR(a_wrhs_warehouse_id, 16, 1)) - 65) AS BIGINT) * 268435456)) AS expr_001
+FROM source_rows
+)
+SELECT
+  CAST(CASE WHEN INSTR(null_columns, '"w_warehouse_sk"') > 0 THEN NULL ELSE expr_001 END AS BIGINT) AS w_warehouse_sk,
+  CAST(CASE WHEN INSTR(null_columns, '"w_warehouse_id"') > 0 THEN NULL ELSE a_wrhs_warehouse_id END AS STRING) AS w_warehouse_id,
+  CAST(CASE WHEN INSTR(null_columns, '"w_warehouse_name"') > 0 THEN NULL ELSE a_wrhs_warehouse_desc END AS STRING) AS w_warehouse_name,
+  CAST(CASE WHEN INSTR(null_columns, '"w_warehouse_sq_ft"') > 0 THEN NULL ELSE a_wrhs_warehouse_sq_ft END AS BIGINT) AS w_warehouse_sq_ft,
+  CAST(CASE WHEN INSTR(null_columns, '"w_address_street_num"') > 0 THEN NULL ELSE a_street_number END AS STRING) AS w_street_number,
+  CAST(CASE WHEN INSTR(null_columns, '"w_address_street_name1"') > 0 THEN NULL ELSE a_street_name END AS STRING) AS w_street_name,
+  CAST(CASE WHEN INSTR(null_columns, '"w_address_street_type"') > 0 THEN NULL ELSE a_street_type END AS STRING) AS w_street_type,
+  CAST(CASE WHEN INSTR(null_columns, '"w_address_suite_num"') > 0 THEN NULL ELSE a_suite_number END AS STRING) AS w_suite_number,
+  CAST(CASE WHEN INSTR(null_columns, '"w_address_city"') > 0 THEN NULL ELSE a_city END AS STRING) AS w_city,
+  CAST(CASE WHEN INSTR(null_columns, '"w_address_county"') > 0 THEN NULL ELSE a_county END AS STRING) AS w_county,
+  CAST(CASE WHEN INSTR(null_columns, '"w_address_state"') > 0 THEN NULL ELSE a_state END AS STRING) AS w_state,
+  CAST(CASE WHEN INSTR(null_columns, '"w_address_zip"') > 0 THEN NULL ELSE a_zip END AS STRING) AS w_zip,
+  CAST(CASE WHEN INSTR(null_columns, '"w_address_country"') > 0 THEN NULL ELSE a_country END AS STRING) AS w_country,
+  CAST(CASE WHEN INSTR(null_columns, '"w_address_gmt_offset"') > 0 THEN NULL ELSE a_gmt_offset END AS DECIMAL(5,2)) AS w_gmt_offset,
+  CAST(expr_001 AS BIGINT) AS bench_key,
+  CAST(a_wrhs_warehouse_id AS STRING) AS bench_id
+FROM expressions_1;

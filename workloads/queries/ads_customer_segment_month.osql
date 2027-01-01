@@ -1,0 +1,35 @@
+-- Copyright (c) 2026, Alibaba Cloud and its affiliates.
+-- SPDX-License-Identifier: Apache-2.0
+
+-- A12: current customer profile; a missing profile is not an inner-join exclusion.
+WITH classified AS (
+    SELECT m.month_start, m.buyer_sk,
+           CASE WHEN p.buyer_sk IS NULL THEN 'MISSING_PROFILE'
+                ELSE COALESCE(p.gender, 'UNKNOWN') END AS gender,
+           CASE WHEN p.buyer_sk IS NULL THEN 'MISSING_PROFILE'
+                ELSE COALESCE(p.state, 'UNKNOWN') END AS state,
+           CASE WHEN p.buyer_sk IS NULL THEN 'MISSING_PROFILE'
+                ELSE COALESCE(CAST(p.income_band_sk AS STRING), 'UNKNOWN') END AS income_band,
+           m.order_count, m.gross_known, m.gross_unknown,
+           m.refund_known, m.refund_unknown, m.net_known
+    FROM dws_customer_month m
+    LEFT JOIN dws_customer_profile p ON m.buyer_sk = p.buyer_sk
+    WHERE m.buyer_sk IS NOT NULL
+), segments AS (
+    SELECT month_start, gender, state, income_band,
+           COUNT(DISTINCT buyer_sk) AS customer_count,
+           SUM(order_count) AS order_count,
+           SUM(gross_known) AS gross_known, SUM(gross_unknown) AS gross_unknown,
+           SUM(refund_known) AS refund_known, SUM(refund_unknown) AS refund_unknown,
+           SUM(net_known) AS net_known
+    FROM classified
+    GROUP BY month_start, gender, state, income_band
+)
+SELECT month_start, gender, state, income_band, customer_count, order_count,
+       gross_known, gross_unknown,
+       CASE WHEN gross_unknown = 0 THEN gross_known END AS gross_total,
+       refund_known, refund_unknown,
+       CASE WHEN refund_unknown = 0 THEN refund_known END AS refund_total,
+       net_known,
+       CASE WHEN gross_unknown = 0 AND refund_unknown = 0 THEN net_known END AS net_total
+FROM segments;

@@ -1,0 +1,17 @@
+-- Copyright (c) 2026, Alibaba Cloud and its affiliates.
+-- SPDX-License-Identifier: Apache-2.0
+
+-- S11: a promotion identity is sufficient; do not require a dimension match.
+SELECT
+    channel,
+    promo_sk,
+    sold_date,
+    COUNT(DISTINCT order_id) AS order_count,
+    SUM(COALESCE(quantity, 0)) AS quantity_known,
+    SUM(CASE WHEN quantity IS NULL THEN 1 ELSE 0 END) AS quantity_unknown,
+    SUM(COALESCE(gross, 0)) AS gross_known,
+    SUM(CASE WHEN gross IS NULL THEN 1 ELSE 0 END) AS gross_unknown,
+    SUM(COALESCE(coupon, 0)) AS coupon_known,
+    SUM(CASE WHEN coupon IS NULL THEN 1 ELSE 0 END) AS coupon_unknown
+FROM dws_sales_lines
+GROUP BY channel, promo_sk, sold_date;

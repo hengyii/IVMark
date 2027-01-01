@@ -1,0 +1,33 @@
+-- Copyright (c) 2026, Alibaba Cloud and its affiliates.
+-- SPDX-License-Identifier: Apache-2.0
+
+SELECT
+  CAST(a.d_date_sk AS BIGINT) AS d_date_sk,
+  CAST(a.d_date_id AS STRING) AS d_date_id,
+  CAST(SUBSTR(CAST(a.d_date AS STRING), 1, 10) AS DATE) AS d_date,
+  CAST(a.d_month_seq AS BIGINT) AS d_month_seq,
+  CAST(a.d_week_seq AS BIGINT) AS d_week_seq,
+  CAST(a.d_quarter_seq AS BIGINT) AS d_quarter_seq,
+  CAST(a.d_year AS BIGINT) AS d_year,
+  CAST(a.d_dow AS BIGINT) AS d_dow,
+  CAST(a.d_moy AS BIGINT) AS d_moy,
+  CAST(a.d_dom AS BIGINT) AS d_dom,
+  CAST(a.d_qoy AS BIGINT) AS d_qoy,
+  CAST(a.d_fy_year AS BIGINT) AS d_fy_year,
+  CAST(a.d_fy_quarter_seq AS BIGINT) AS d_fy_quarter_seq,
+  CAST(a.d_fy_week_seq AS BIGINT) AS d_fy_week_seq,
+  CAST(a.d_day_name AS STRING) AS d_day_name,
+  CAST(a.d_quarter_name AS STRING) AS d_quarter_name,
+  CAST(a.d_holiday AS STRING) AS d_holiday,
+  CAST(a.d_weekend AS STRING) AS d_weekend,
+  CAST(a.d_following_holiday AS STRING) AS d_following_holiday,
+  CAST(a.d_first_dom AS BIGINT) AS d_first_dom,
+  CAST(a.d_last_dom AS BIGINT) AS d_last_dom,
+  CAST(a.d_same_day_ly AS BIGINT) AS d_same_day_ly,
+  CAST(a.d_same_day_lq AS BIGINT) AS d_same_day_lq,
+  CAST(a.d_current_day AS STRING) AS d_current_day,
+  CAST(a.d_current_week AS STRING) AS d_current_week,
+  CAST(a.d_current_month AS STRING) AS d_current_month,
+  CAST(a.d_current_quarter AS STRING) AS d_current_quarter,
+  CAST(a.d_current_year AS STRING) AS d_current_year
+FROM date_dim a;

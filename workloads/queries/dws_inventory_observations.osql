@@ -1,0 +1,11 @@
+-- Copyright (c) 2026, Alibaba Cloud and its affiliates.
+-- SPDX-License-Identifier: Apache-2.0
+
+-- S19: absolute observations at business-item/warehouse/date grain.
+-- Uniqueness across item versions is a preflight check, never a SUM or dedup.
+SELECT
+    bench_item_id AS item_id,
+    bench_warehouse_sk AS warehouse_sk,
+    CAST(bench_inventory_date AS DATE) AS inventory_date,
+    inv_quantity_on_hand AS quantity
+FROM dwd_inventory;

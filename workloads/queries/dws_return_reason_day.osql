@@ -1,0 +1,25 @@
+-- Copyright (c) 2026, Alibaba Cloud and its affiliates.
+-- SPDX-License-Identifier: Apache-2.0
+
+-- S13: return-event dates, independent of original sale-cohort dates.
+WITH reason_day AS (
+    SELECT
+        channel,
+        return_date,
+        reason_sk,
+        COUNT(*) AS return_count,
+        SUM(COALESCE(refund, 0)) AS refund_known,
+        SUM(CASE WHEN refund IS NULL THEN 1 ELSE 0 END) AS refund_unknown
+    FROM dws_return_lines
+    GROUP BY channel, return_date, reason_sk
+)
+SELECT
+    r.channel AS channel,
+    r.return_date AS return_date,
+    r.reason_sk AS reason_sk,
+    d.r_reason_desc AS reason_desc,
+    r.return_count AS return_count,
+    r.refund_known AS refund_known,
+    r.refund_unknown AS refund_unknown
+FROM reason_day r
+LEFT JOIN dwd_reason d ON r.reason_sk = d.r_reason_sk;

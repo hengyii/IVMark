@@ -1,0 +1,11 @@
+-- Copyright (c) 2026, Alibaba Cloud and its affiliates.
+-- SPDX-License-Identifier: Apache-2.0
+
+SELECT
+  CAST(a.sm_ship_mode_sk AS BIGINT) AS sm_ship_mode_sk,
+  CAST(a.sm_ship_mode_id AS STRING) AS sm_ship_mode_id,
+  CAST(a.sm_type AS STRING) AS sm_type,
+  CAST(a.sm_code AS STRING) AS sm_code,
+  CAST(a.sm_carrier AS STRING) AS sm_carrier,
+  CAST(a.sm_contract AS STRING) AS sm_contract
+FROM ship_mode a;

@@ -1,0 +1,12 @@
+-- Copyright (c) 2026, Alibaba Cloud and its affiliates.
+-- SPDX-License-Identifier: Apache-2.0
+
+SELECT channel, order_id,
+       COUNT(*) AS line_count,
+       COUNT(item_id) AS known_item_count,
+       SUM(CASE WHEN item_id IS NULL THEN 1 ELSE 0 END) AS unknown_item_count,
+       SORT_ARRAY(COLLECT_LIST(item_id)) AS item_ids,
+       SORT_ARRAY(COLLECT_LIST(DISTINCT item_id)) AS distinct_item_ids,
+       ANY_VALUE(item_id) AS preview_item_id
+FROM dws_sales_lines
+GROUP BY channel, order_id;

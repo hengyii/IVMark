@@ -1,0 +1,4 @@
+system,full_start_view,inc_start_view,full_cp_s,inc_cp_s,s_l_cp
+MaxCompute,dwd_store_sales,dwd_catalog_sales,1583.7,199.0,7.96
+System X,dwd_store_sales,dwd_catalog_sales,2182.5,9269.2,0.24
+System Y,dwd_web_sales,dwd_catalog_sales,984.7,1502.3,0.66

@@ -1,0 +1,29 @@
+conf/*.json
+!conf/*.json.example
+*.dat
+target/
+*.class
+.idea/
+.vscode/
+.DS_Store
+.claude/
+logs/
+reports/
+.qoder/
+
+# 本地 UI 验收截图
+/screenshot_*.png
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+/build/
+/dist/
+/.venv/
+/src/ivmark/_schema/
+/src/ivmark/_workloads/
+
+# session 运行时数据（存在仓库根目录，不入库）
+sessions/

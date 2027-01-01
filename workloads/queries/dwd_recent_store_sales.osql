@@ -1,0 +1,21 @@
+-- Copyright (c) 2026, Alibaba Cloud and its affiliates.
+-- SPDX-License-Identifier: Apache-2.0
+
+SELECT /*+ MAPJOIN(w, vp, vl) */
+       p.purc_purchase_id AS order_id,
+       l.plin_line_number AS line_number,
+       p.purc_customer_id AS customer_id,
+       l.plin_item_id AS item_id,
+       CAST(p.purc_purchase_date AS DATE) AS sold_date
+FROM s_purchase p
+JOIN s_purchase_lineitem l
+  ON p.purc_purchase_id = l.plin_purchase_id
+JOIN pipeline_window_28d w
+  ON CAST(p.purc_purchase_date AS DATE) = w.dt
+JOIN pipeline_visible_dates vp
+  ON CAST(p.gmt_modified AS DATE) = vp.dt
+JOIN pipeline_visible_dates vl
+  ON CAST(l.gmt_modified AS DATE) = vl.dt
+WHERE p.purc_customer_id IS NOT NULL
+  AND (p.op_type IS NULL OR p.op_type <> 'D')
+  AND (l.op_type IS NULL OR l.op_type <> 'D');

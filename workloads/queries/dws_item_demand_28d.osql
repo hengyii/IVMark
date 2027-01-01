@@ -1,0 +1,64 @@
+-- Copyright (c) 2026, Alibaba Cloud and its affiliates.
+-- SPDX-License-Identifier: Apache-2.0
+
+-- S23: retain inactive-demand items from the entire online sales universe.
+-- Coverage is asserted by the clock, never inferred from nonempty sales days.
+WITH bounds AS (
+    SELECT
+        CAST(DATEADD(report_as_of, -27, 'dd') AS DATE) AS window_start,
+        report_as_of AS window_end,
+        observed_start,
+        observed_end
+    FROM pipeline_clock
+), coverage AS (
+    SELECT
+        window_start,
+        window_end,
+        GREATEST(
+            CAST(0 AS BIGINT),
+            DATEDIFF(LEAST(window_end, observed_end),
+                     GREATEST(window_start, observed_start), 'dd') + 1
+        ) AS covered_days
+    FROM bounds
+), items AS (
+    -- Retain every item from the online sales universe without touching the clock.
+    SELECT item_id
+    FROM dws_warehouse_demand_day
+    WHERE item_id IS NOT NULL
+    GROUP BY item_id
+), windowed AS (
+    -- Equi-join against the 28-day date table so only entering/leaving days move.
+    SELECT /*+ MAPJOIN(w) */
+        d.item_id AS item_id,
+        SUM(COALESCE(d.quantity_known, 0)) AS quantity_known,
+        SUM(COALESCE(d.quantity_unknown, 0)) AS quantity_unknown
+    FROM dws_warehouse_demand_day d
+    JOIN pipeline_window_28d w
+      ON d.sold_date = w.dt
+    WHERE d.item_id IS NOT NULL
+    GROUP BY d.item_id
+), demand AS (
+    -- Attach clock metadata only after aggregating down to item grain.
+    SELECT /*+ MAPJOIN(c) */
+        i.item_id AS item_id,
+        c.window_start AS window_start,
+        c.window_end AS window_end,
+        c.covered_days AS covered_days,
+        COALESCE(w.quantity_known, 0) AS quantity_known,
+        COALESCE(w.quantity_unknown, 0) AS quantity_unknown
+    FROM items i
+    LEFT JOIN windowed w
+      ON i.item_id = w.item_id
+    CROSS JOIN coverage c
+)
+SELECT
+    item_id,
+    window_start,
+    window_end,
+    covered_days,
+    quantity_known,
+    quantity_unknown,
+    CASE WHEN covered_days = 28 AND quantity_unknown = 0
+         THEN quantity_known / 28.0
+         ELSE NULL END AS daily_demand
+FROM demand;

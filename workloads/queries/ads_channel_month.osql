@@ -1,0 +1,21 @@
+-- Copyright (c) 2026, Alibaba Cloud and its affiliates.
+-- SPDX-License-Identifier: Apache-2.0
+
+-- A01: calendar-month sales cohorts; refunds follow the original sale date.
+SELECT channel,
+       CAST(CONCAT(SUBSTR(CAST(sold_date AS STRING), 1, 7), '-01') AS DATE) AS month_start,
+       SUM(order_count) AS order_count,
+       SUM(gross_known) AS gross_known,
+       SUM(gross_unknown) AS gross_unknown,
+       CASE WHEN SUM(gross_unknown) = 0 THEN SUM(gross_known) END AS gross_total,
+       SUM(refund_known) AS refund_known,
+       SUM(refund_unknown) AS refund_unknown,
+       CASE WHEN SUM(refund_unknown) = 0 THEN SUM(refund_known) END AS refund_total,
+       SUM(net_known) AS net_known,
+       CASE WHEN SUM(gross_unknown) = 0 AND SUM(refund_unknown) = 0
+            THEN SUM(net_known) END AS net_total,
+       MAX(order_count) AS peak_day_order_count,
+       MAX_BY(sold_date, order_count) AS peak_order_date
+FROM dws_channel_day
+GROUP BY channel,
+         CAST(CONCAT(SUBSTR(CAST(sold_date AS STRING), 1, 7), '-01') AS DATE);

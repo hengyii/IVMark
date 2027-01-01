@@ -1,0 +1,64 @@
+-- Copyright (c) 2026, Alibaba Cloud and its affiliates.
+-- SPDX-License-Identifier: Apache-2.0
+
+-- A17: demand-item driven observational signal, not a replenishment recommendation.
+-- Network completeness is separate from observed-NULL quantity and demand coverage.
+WITH latest_by_item AS (
+    SELECT item_id, COUNT(inventory_date) AS latest_observation_count,
+           MAX(age_days) AS maximum_observed_stock_age_days
+    FROM dws_inventory_latest
+    GROUP BY item_id
+), signals AS (
+    SELECT d.item_id, d.window_start, d.window_end, d.covered_days,
+           d.quantity_known AS demand_quantity_known,
+           d.quantity_unknown AS demand_quantity_unknown, d.daily_demand,
+           COALESCE(i.category_id, 'UNCLASSIFIED') AS category_id,
+           COALESCE(i.category_name, 'UNCLASSIFIED') AS category_name,
+           i.item_name, COALESCE(i.item_status, 'UNCLASSIFIED') AS item_status,
+           n.expected_warehouse_count, n.observed_warehouse_count, n.fresh_warehouse_count,
+           n.expected_warehouse_count - n.observed_warehouse_count AS missing_warehouse_count,
+           n.unknown_quantity_count, n.stock_known,
+           n.oldest_observation, n.newest_observation,
+           l.latest_observation_count, l.maximum_observed_stock_age_days,
+           CASE WHEN n.expected_warehouse_count > 0
+                      AND n.observed_warehouse_count = n.expected_warehouse_count
+                      AND n.fresh_warehouse_count = n.expected_warehouse_count
+                      AND n.unknown_quantity_count = 0 AND l.latest_observation_count > 0
+                THEN 1 ELSE 0 END AS stock_complete,
+           CASE WHEN n.expected_warehouse_count IS NULL OR n.expected_warehouse_count = 0
+                      OR n.observed_warehouse_count = 0
+                      OR n.observed_warehouse_count < n.expected_warehouse_count
+                      OR l.latest_observation_count IS NULL OR l.latest_observation_count = 0
+                     THEN 'MISSING'
+                WHEN n.fresh_warehouse_count < n.observed_warehouse_count THEN 'STALE'
+                WHEN n.unknown_quantity_count > 0 THEN 'UNKNOWN_QTY'
+                WHEN n.stock_known = 0 THEN 'OBSERVED_ZERO'
+                WHEN d.covered_days <> 28 OR d.quantity_unknown > 0 OR d.daily_demand IS NULL
+                     THEN 'INCOMPLETE_DEMAND'
+                WHEN d.daily_demand <= 0 THEN 'NO_POSITIVE_DEMAND'
+                ELSE 'OBSERVED_POSITIVE' END AS stock_status
+    FROM dws_item_demand_28d d
+    LEFT JOIN dws_inventory_network n
+      ON (d.item_id <=> n.item_id)
+    LEFT JOIN latest_by_item l
+      ON (d.item_id <=> l.item_id)
+    LEFT JOIN dws_current_item i
+      ON (d.item_id <=> i.item_id)
+)
+SELECT item_id, category_id, category_name, item_name, item_status,
+       window_start, window_end, covered_days,
+       demand_quantity_known, demand_quantity_unknown,
+       CASE WHEN covered_days = 28 AND demand_quantity_unknown = 0
+            THEN demand_quantity_known END AS demand_quantity,
+       CASE WHEN covered_days = 28 AND demand_quantity_unknown = 0 THEN daily_demand END AS daily_demand,
+       CASE WHEN covered_days = 28 AND demand_quantity_unknown = 0 AND daily_demand IS NOT NULL
+            THEN 'COMPLETE' ELSE 'INCOMPLETE_DEMAND' END AS demand_status,
+       expected_warehouse_count, observed_warehouse_count, fresh_warehouse_count,
+       missing_warehouse_count, unknown_quantity_count, stock_known,
+       CASE WHEN stock_complete = 1 THEN stock_known END AS stock_total,
+       oldest_observation, newest_observation, latest_observation_count,
+       maximum_observed_stock_age_days, stock_complete, stock_status,
+       CASE WHEN stock_complete = 1 AND covered_days = 28
+                  AND demand_quantity_unknown = 0 AND daily_demand > 0
+            THEN 1.0 * stock_known / daily_demand END AS observed_stock_cover_days
+FROM signals;

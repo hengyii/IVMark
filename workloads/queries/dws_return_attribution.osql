@@ -1,0 +1,21 @@
+-- Copyright (c) 2026, Alibaba Cloud and its affiliates.
+-- SPDX-License-Identifier: Apache-2.0
+
+-- S06: preflight guarantees each return matches exactly one original sale
+-- and agrees on item identity/version; purchaser attribution uses the sale.
+SELECT
+    r.channel AS channel,
+    r.order_id AS order_id,
+    r.line_number AS line_number,
+    s.item_sk AS item_sk,
+    s.item_id AS item_id,
+    s.sold_date AS sold_date,
+    s.buyer_sk AS buyer_sk,
+    r.return_date AS return_date,
+    r.quantity AS return_quantity,
+    r.refund AS refund
+FROM dws_return_lines r
+JOIN dws_sales_lines s
+    ON r.channel = s.channel
+   AND (r.order_id <=> s.order_id)
+   AND (r.line_number <=> s.line_number);

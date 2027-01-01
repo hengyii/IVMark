@@ -1,0 +1,76 @@
+-- Copyright (c) 2026, Alibaba Cloud and its affiliates.
+-- SPDX-License-Identifier: Apache-2.0
+
+-- S01: preserve the source line bag and unmasked source identities.
+WITH sales AS (
+    SELECT
+        'store' AS channel,
+        bench_order_id AS order_id,
+        bench_line_number AS line_number,
+        bench_item_sk AS item_sk,
+        bench_item_id AS item_id,
+        CAST(bench_sold_date AS DATE) AS sold_date,
+        bench_buyer_sk AS buyer_sk,
+        ss_quantity AS quantity,
+        ss_net_paid AS gross,
+        ss_coupon_amt AS coupon,
+        CAST(NULL AS DECIMAL(7, 2)) AS ship_cost,
+        bench_store_sk AS store_sk,
+        bench_warehouse_sk AS warehouse_sk,
+        bench_ship_mode_sk AS ship_mode_sk,
+        bench_promo_sk AS promo_sk,
+        CAST(bench_ship_date AS DATE) AS ship_date
+    FROM dwd_store_sales
+    UNION ALL
+    SELECT
+        'catalog' AS channel,
+        bench_order_id AS order_id,
+        bench_line_number AS line_number,
+        bench_item_sk AS item_sk,
+        bench_item_id AS item_id,
+        CAST(bench_sold_date AS DATE) AS sold_date,
+        bench_buyer_sk AS buyer_sk,
+        cs_quantity AS quantity,
+        cs_net_paid AS gross,
+        cs_coupon_amt AS coupon,
+        cs_ext_ship_cost AS ship_cost,
+        bench_store_sk AS store_sk,
+        bench_warehouse_sk AS warehouse_sk,
+        bench_ship_mode_sk AS ship_mode_sk,
+        bench_promo_sk AS promo_sk,
+        CAST(bench_ship_date AS DATE) AS ship_date
+    FROM dwd_catalog_sales
+    UNION ALL
+    SELECT
+        'web' AS channel,
+        bench_order_id AS order_id,
+        bench_line_number AS line_number,
+        bench_item_sk AS item_sk,
+        bench_item_id AS item_id,
+        CAST(bench_sold_date AS DATE) AS sold_date,
+        bench_buyer_sk AS buyer_sk,
+        ws_quantity AS quantity,
+        ws_net_paid AS gross,
+        ws_coupon_amt AS coupon,
+        ws_ext_ship_cost AS ship_cost,
+        bench_store_sk AS store_sk,
+        bench_warehouse_sk AS warehouse_sk,
+        bench_ship_mode_sk AS ship_mode_sk,
+        bench_promo_sk AS promo_sk,
+        CAST(bench_ship_date AS DATE) AS ship_date
+    FROM dwd_web_sales
+)
+SELECT /*+ MAPJOIN(v) */
+    s.channel, s.order_id, s.line_number, s.item_sk, s.item_id, s.sold_date,
+    s.buyer_sk, s.quantity, s.gross, s.coupon, s.ship_cost, s.store_sk,
+    s.warehouse_sk, s.ship_mode_sk, s.promo_sk, s.ship_date
+FROM sales s
+JOIN pipeline_visible_dates v
+  ON s.sold_date = v.dt
+UNION ALL
+SELECT
+    s.channel, s.order_id, s.line_number, s.item_sk, s.item_id, s.sold_date,
+    s.buyer_sk, s.quantity, s.gross, s.coupon, s.ship_cost, s.store_sk,
+    s.warehouse_sk, s.ship_mode_sk, s.promo_sk, s.ship_date
+FROM sales s
+WHERE s.sold_date IS NULL;

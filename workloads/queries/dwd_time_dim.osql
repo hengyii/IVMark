@@ -1,0 +1,15 @@
+-- Copyright (c) 2026, Alibaba Cloud and its affiliates.
+-- SPDX-License-Identifier: Apache-2.0
+
+SELECT
+  CAST(a.t_time_sk AS BIGINT) AS t_time_sk,
+  CAST(a.t_time_id AS STRING) AS t_time_id,
+  CAST(a.t_time AS BIGINT) AS t_time,
+  CAST(a.t_hour AS BIGINT) AS t_hour,
+  CAST(a.t_minute AS BIGINT) AS t_minute,
+  CAST(a.t_second AS BIGINT) AS t_second,
+  CAST(a.t_am_pm AS STRING) AS t_am_pm,
+  CAST(a.t_shift AS STRING) AS t_shift,
+  CAST(a.t_sub_shift AS STRING) AS t_sub_shift,
+  CAST(a.t_meal_time AS STRING) AS t_meal_time
+FROM time_dim a;

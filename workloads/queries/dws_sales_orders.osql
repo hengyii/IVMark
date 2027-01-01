@@ -1,0 +1,17 @@
+-- Copyright (c) 2026, Alibaba Cloud and its affiliates.
+-- SPDX-License-Identifier: Apache-2.0
+
+-- S03: preflight checks buyer/date/store invariance within channel/order.
+SELECT
+    channel,
+    order_id,
+    MAX(sold_date) AS sold_date,
+    MAX(buyer_sk) AS buyer_sk,
+    MAX(store_sk) AS store_sk,
+    COUNT(*) AS line_count,
+    SUM(COALESCE(quantity, 0)) AS quantity_known,
+    SUM(CASE WHEN quantity IS NULL THEN 1 ELSE 0 END) AS quantity_unknown,
+    SUM(COALESCE(gross, 0)) AS gross_known,
+    SUM(CASE WHEN gross IS NULL THEN 1 ELSE 0 END) AS gross_unknown
+FROM dws_sales_lines
+GROUP BY channel, order_id;

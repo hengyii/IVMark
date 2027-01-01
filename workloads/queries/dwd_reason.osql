@@ -1,0 +1,8 @@
+-- Copyright (c) 2026, Alibaba Cloud and its affiliates.
+-- SPDX-License-Identifier: Apache-2.0
+
+SELECT
+  CAST(a.r_reason_sk AS BIGINT) AS r_reason_sk,
+  CAST(a.r_reason_id AS STRING) AS r_reason_id,
+  CAST(a.r_reason_desc AS STRING) AS r_reason_desc
+FROM reason a;

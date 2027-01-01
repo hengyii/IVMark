@@ -1,0 +1,45 @@
+-- Copyright (c) 2026, Alibaba Cloud and its affiliates.
+-- SPDX-License-Identifier: Apache-2.0
+
+-- A11: two observed purchase channels prove multichannel activity even under partial coverage.
+-- Complete 90-day amounts remain NULL under partial coverage.
+WITH report_window AS (
+    SELECT report_as_of, observed_start, observed_end,
+           CAST(DATEADD(report_as_of, -89, 'dd') AS DATE) AS window_start,
+           report_as_of AS window_end
+    FROM pipeline_clock
+), coverage AS (
+    SELECT report_as_of, observed_start, observed_end, window_start, window_end,
+           CASE WHEN observed_start > window_end OR observed_end < window_start THEN 0
+                ELSE DATEDIFF(
+                    CASE WHEN observed_end < window_end THEN observed_end ELSE window_end END,
+                    CASE WHEN observed_start > window_start THEN observed_start ELSE window_start END,
+                    'dd') + 1 END AS covered_days
+    FROM report_window
+), customers AS (
+    SELECT /*+ MAPJOIN(w) */ d.buyer_sk, w.report_as_of, w.window_start, w.window_end, w.covered_days,
+           COUNT(DISTINCT d.channel) AS observed_channel_count,
+           SUM(d.order_count) AS observed_order_count,
+           MAX(d.sold_date) AS last_purchase_date,
+           SUM(d.gross_known) AS gross_known, SUM(d.gross_unknown) AS gross_unknown,
+           SUM(d.refund_known) AS refund_known, SUM(d.refund_unknown) AS refund_unknown,
+           SUM(d.net_known) AS net_known
+    FROM dws_customer_day d
+    CROSS JOIN coverage w
+    WHERE d.buyer_sk IS NOT NULL AND d.order_count > 0
+      AND d.sold_date >= w.window_start AND d.sold_date <= w.window_end
+      AND d.sold_date >= w.observed_start AND d.sold_date <= w.observed_end
+    GROUP BY d.buyer_sk, w.report_as_of, w.window_start, w.window_end, w.covered_days
+    HAVING COUNT(DISTINCT d.channel) >= 2
+)
+SELECT c.buyer_sk, c.report_as_of, c.window_start, c.window_end, c.covered_days,
+       CASE WHEN c.covered_days = 90 THEN 'COMPLETE' ELSE 'PARTIAL' END AS coverage_status,
+       c.observed_channel_count, c.observed_order_count, c.last_purchase_date,
+       c.gross_known, c.gross_unknown,
+       CASE WHEN c.covered_days = 90 AND c.gross_unknown = 0 THEN c.gross_known END AS gross_total,
+       c.refund_known, c.refund_unknown,
+       CASE WHEN c.covered_days = 90 AND c.refund_unknown = 0 THEN c.refund_known END AS refund_total,
+       c.net_known,
+       CASE WHEN c.covered_days = 90 AND c.gross_unknown = 0 AND c.refund_unknown = 0
+            THEN c.net_known END AS net_total
+FROM customers c;

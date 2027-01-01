@@ -1,0 +1,11 @@
+-- Copyright (c) 2026, Alibaba Cloud and its affiliates.
+-- SPDX-License-Identifier: Apache-2.0
+
+SELECT channel,
+       CAST(CONCAT(SUBSTR(CAST(sold_date AS STRING), 1, 7), '-01') AS DATE) AS month_start,
+       COUNT(buyer_sk) AS named_line_count,
+       SUM(CASE WHEN buyer_sk IS NULL THEN 1 ELSE 0 END) AS anonymous_line_count,
+       CASE WHEN COUNT(buyer_sk) = 0 THEN 0
+            ELSE APPROX_DISTINCT(buyer_sk) END AS approximate_buyers
+FROM dws_sales_lines
+GROUP BY channel, CAST(CONCAT(SUBSTR(CAST(sold_date AS STRING), 1, 7), '-01') AS DATE);

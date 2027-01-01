@@ -1,0 +1,4 @@
+system,active_incremental,unchanged,full_fallback,unsupported,total_views,s_cost,s_l_cp
+MaxCompute,58,14,0,0,72,3.12,7.96
+System X,52,13,0,7,72,0.29,0.24
+System Y,55,9,2,6,72,0.50,0.66

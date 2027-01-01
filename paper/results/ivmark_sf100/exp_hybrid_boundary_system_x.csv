@@ -1,0 +1,4 @@
+plan,completed_views,total_views,s_cost,s_l_cp
+uniform_inc,65,72,0.29,0.24
+dwd_boundary,71,72,1.11,1.50
+dwd_boundary_no30d,71,72,1.19,1.52

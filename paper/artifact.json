@@ -1,0 +1,23 @@
+{
+  "artifact_status": "submission_ready",
+  "workload": {
+    "queries": "../workloads/queries",
+    "topology": "../workloads/topo.json",
+    "evaluated_business_views": 72,
+    "runtime_nodes": 74,
+    "runtime_helpers_excluded_from_paper_metrics": ["pipeline_visible_dates", "pipeline_window_28d"]
+  },
+  "datasets": [
+    {
+      "id": "ivmark_sf100",
+      "directory": "results/ivmark_sf100",
+      "index": "results/ivmark_sf100/README.md",
+      "analysis": "analysis/reproduce_paper_tables.py",
+      "scope": "minimal_anonymized_manuscript_values",
+      "supports": ["Fig. 5(a)/(c) summary", "Fig. 7 headline S_cost", "Fig. 9 summary", "Fig. 10(a)-(c)", "Fig. 11(b)-(c)"]
+    }
+  ],
+  "core_commands": ["data", "workload", "verify"],
+  "platform_experiments": {"directory": "experiments", "installed_in_core": false},
+  "excluded": ["tpc_ds_official_toolkit", "tpc_di_official_toolkit", "credentials", "private_receipts", "internal_paths"]
+}

@@ -1,0 +1,52 @@
+-- Copyright (c) 2026, Alibaba Cloud and its affiliates.
+-- SPDX-License-Identifier: Apache-2.0
+
+WITH
+source_rows AS (
+SELECT
+  a.invn_date AS a_invn_date,
+  a.invn_item_id AS a_invn_item_id,
+  a.source_item_version AS a_source_item_version,
+  a.invn_warehouse_id AS a_invn_warehouse_id,
+  a.invn_qty_on_hand AS a_invn_qty_on_hand,
+  GET_JSON_OBJECT(a.source_null_mask, '$.null_columns') AS null_columns
+FROM s_inventory a
+WHERE (a.op_type IS NULL OR a.op_type <> 'D')
+),
+expressions_1 AS (
+SELECT
+  a_invn_date,
+  a_invn_item_id,
+  a_source_item_version,
+  a_invn_warehouse_id,
+  a_invn_qty_on_hand,
+  null_columns,
+  (DATEDIFF(CAST(SUBSTR(CAST(a_invn_date AS STRING), 1, 10) AS DATE), DATE '1970-01-01', 'dd') + 2440588) AS expr_001,
+  ((CAST((ASCII(SUBSTR(a_invn_item_id, 1, 1)) - 65) AS BIGINT) * 1 + CAST((ASCII(SUBSTR(a_invn_item_id, 2, 1)) - 65) AS BIGINT) * 16 + CAST((ASCII(SUBSTR(a_invn_item_id, 3, 1)) - 65) AS BIGINT) * 256 + CAST((ASCII(SUBSTR(a_invn_item_id, 4, 1)) - 65) AS BIGINT) * 4096 + CAST((ASCII(SUBSTR(a_invn_item_id, 5, 1)) - 65) AS BIGINT) * 65536 + CAST((ASCII(SUBSTR(a_invn_item_id, 6, 1)) - 65) AS BIGINT) * 1048576 + CAST((ASCII(SUBSTR(a_invn_item_id, 7, 1)) - 65) AS BIGINT) * 16777216 + CAST((ASCII(SUBSTR(a_invn_item_id, 8, 1)) - 65) AS BIGINT) * 268435456) * 4294967296 + (CAST((ASCII(SUBSTR(a_invn_item_id, 9, 1)) - 65) AS BIGINT) * 1 + CAST((ASCII(SUBSTR(a_invn_item_id, 10, 1)) - 65) AS BIGINT) * 16 + CAST((ASCII(SUBSTR(a_invn_item_id, 11, 1)) - 65) AS BIGINT) * 256 + CAST((ASCII(SUBSTR(a_invn_item_id, 12, 1)) - 65) AS BIGINT) * 4096 + CAST((ASCII(SUBSTR(a_invn_item_id, 13, 1)) - 65) AS BIGINT) * 65536 + CAST((ASCII(SUBSTR(a_invn_item_id, 14, 1)) - 65) AS BIGINT) * 1048576 + CAST((ASCII(SUBSTR(a_invn_item_id, 15, 1)) - 65) AS BIGINT) * 16777216 + CAST((ASCII(SUBSTR(a_invn_item_id, 16, 1)) - 65) AS BIGINT) * 268435456)) AS expr_002,
+  ((CAST((ASCII(SUBSTR(a_invn_warehouse_id, 1, 1)) - 65) AS BIGINT) * 1 + CAST((ASCII(SUBSTR(a_invn_warehouse_id, 2, 1)) - 65) AS BIGINT) * 16 + CAST((ASCII(SUBSTR(a_invn_warehouse_id, 3, 1)) - 65) AS BIGINT) * 256 + CAST((ASCII(SUBSTR(a_invn_warehouse_id, 4, 1)) - 65) AS BIGINT) * 4096 + CAST((ASCII(SUBSTR(a_invn_warehouse_id, 5, 1)) - 65) AS BIGINT) * 65536 + CAST((ASCII(SUBSTR(a_invn_warehouse_id, 6, 1)) - 65) AS BIGINT) * 1048576 + CAST((ASCII(SUBSTR(a_invn_warehouse_id, 7, 1)) - 65) AS BIGINT) * 16777216 + CAST((ASCII(SUBSTR(a_invn_warehouse_id, 8, 1)) - 65) AS BIGINT) * 268435456) * 4294967296 + (CAST((ASCII(SUBSTR(a_invn_warehouse_id, 9, 1)) - 65) AS BIGINT) * 1 + CAST((ASCII(SUBSTR(a_invn_warehouse_id, 10, 1)) - 65) AS BIGINT) * 16 + CAST((ASCII(SUBSTR(a_invn_warehouse_id, 11, 1)) - 65) AS BIGINT) * 256 + CAST((ASCII(SUBSTR(a_invn_warehouse_id, 12, 1)) - 65) AS BIGINT) * 4096 + CAST((ASCII(SUBSTR(a_invn_warehouse_id, 13, 1)) - 65) AS BIGINT) * 65536 + CAST((ASCII(SUBSTR(a_invn_warehouse_id, 14, 1)) - 65) AS BIGINT) * 1048576 + CAST((ASCII(SUBSTR(a_invn_warehouse_id, 15, 1)) - 65) AS BIGINT) * 16777216 + CAST((ASCII(SUBSTR(a_invn_warehouse_id, 16, 1)) - 65) AS BIGINT) * 268435456)) AS expr_004
+FROM source_rows
+),
+expressions_2 AS (
+SELECT
+  a_invn_date,
+  a_invn_item_id,
+  a_source_item_version,
+  a_invn_warehouse_id,
+  a_invn_qty_on_hand,
+  null_columns,
+  expr_001,
+  expr_002,
+  expr_004,
+  CASE WHEN expr_002 IS NULL OR a_source_item_version IS NULL THEN NULL WHEN a_source_item_version <= (CASE expr_002 % 6 WHEN 1 THEN 1 WHEN 2 THEN 2 WHEN 4 THEN 3 END) THEN expr_002 + a_source_item_version - 1 ELSE -(expr_002 * 1000000 + a_source_item_version) END AS expr_003
+FROM expressions_1
+)
+SELECT
+  CAST(CASE WHEN INSTR(null_columns, '"inv_date_sk"') > 0 THEN NULL ELSE expr_001 END AS BIGINT) AS inv_date_sk,
+  CAST(CASE WHEN INSTR(null_columns, '"inv_item_sk"') > 0 THEN NULL ELSE expr_003 END AS BIGINT) AS inv_item_sk,
+  CAST(CASE WHEN INSTR(null_columns, '"inv_warehouse_sk"') > 0 THEN NULL ELSE expr_004 END AS BIGINT) AS inv_warehouse_sk,
+  CAST(CASE WHEN INSTR(null_columns, '"inv_quantity_on_hand"') > 0 THEN NULL ELSE a_invn_qty_on_hand END AS BIGINT) AS inv_quantity_on_hand,
+  CAST(a_invn_item_id AS STRING) AS bench_item_id,
+  CAST(expr_003 AS BIGINT) AS bench_item_sk,
+  CAST(expr_004 AS BIGINT) AS bench_warehouse_sk,
+  CAST(SUBSTR(CAST(a_invn_date AS STRING), 1, 10) AS DATE) AS bench_inventory_date
+FROM expressions_2;

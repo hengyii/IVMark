@@ -1,0 +1,18 @@
+-- Copyright (c) 2026, Alibaba Cloud and its affiliates.
+-- SPDX-License-Identifier: Apache-2.0
+
+SELECT
+    CAST(CONCAT(SUBSTR(CAST(d.sold_date AS STRING), 1, 7), '-01') AS DATE) AS month_start,
+    d.channel AS channel,
+    p.state AS state,
+    GROUPING(d.channel) AS channel_grouped,
+    GROUPING(p.state) AS state_grouped,
+    COUNT(DISTINCT d.buyer_sk) AS customer_count,
+    SUM(d.order_count) AS order_count,
+    SUM(d.gross_known) AS gross_known,
+    SUM(d.gross_unknown) AS gross_unknown,
+    CASE WHEN SUM(d.gross_unknown) = 0 THEN SUM(d.gross_known) END AS gross_total
+FROM dws_customer_day d
+LEFT JOIN dws_customer_profile p ON d.buyer_sk = p.buyer_sk
+GROUP BY CAST(CONCAT(SUBSTR(CAST(d.sold_date AS STRING), 1, 7), '-01') AS DATE),
+         CUBE(d.channel, p.state);

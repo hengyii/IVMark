@@ -1,0 +1,15 @@
+-- Copyright (c) 2026, Alibaba Cloud and its affiliates.
+-- SPDX-License-Identifier: Apache-2.0
+
+-- S09: sale-cohort reconciliation, including undated and anonymous orders.
+SELECT
+    channel,
+    sold_date,
+    SUM(COALESCE(order_count, 0)) AS order_count,
+    SUM(COALESCE(gross_known, 0)) AS gross_known,
+    SUM(COALESCE(gross_unknown, 0)) AS gross_unknown,
+    SUM(COALESCE(refund_known, 0)) AS refund_known,
+    SUM(COALESCE(refund_unknown, 0)) AS refund_unknown,
+    SUM(COALESCE(net_known, 0)) AS net_known
+FROM dws_order_reconciliation
+GROUP BY channel, sold_date;

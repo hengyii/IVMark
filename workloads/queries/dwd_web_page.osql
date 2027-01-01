@@ -1,0 +1,120 @@
+-- Copyright (c) 2026, Alibaba Cloud and its affiliates.
+-- SPDX-License-Identifier: Apache-2.0
+
+WITH
+root_history AS (
+SELECT
+  r.wpag_web_page_id,
+  r.wpag_create_date,
+  r.wpag_access_date,
+  r.wpag_autogen_flag,
+  r.wpag_url,
+  r.wpag_type,
+  r.wpag_char_cnt,
+  r.wpag_link_cnt,
+  r.wpag_image_cnt,
+  r.wpag_max_ad_cnt,
+  r.customer_id,
+  r.source_version,
+  r.effective_from_raw,
+  r.source_valid_to_raw,
+  r.gmt_create,
+  r.gmt_modified,
+  r.batch_id,
+  r.source_sequence,
+  r.op_type,
+  r.source_null_mask,
+  LEAD(CAST(SUBSTR(CAST(r.effective_from_raw AS STRING), 1, 10) AS DATE)) OVER (PARTITION BY r.wpag_web_page_id ORDER BY r.effective_from_raw, r.source_version) AS next_start_date
+FROM s_web_page r
+),
+source_rows AS (
+SELECT
+  a.wpag_web_page_id AS a_wpag_web_page_id,
+  a.source_version AS a_source_version,
+  a.effective_from_raw AS a_effective_from_raw,
+  a.source_valid_to_raw AS a_source_valid_to_raw,
+  a.wpag_create_date AS a_wpag_create_date,
+  a.wpag_access_date AS a_wpag_access_date,
+  a.wpag_autogen_flag AS a_wpag_autogen_flag,
+  a.customer_id AS a_customer_id,
+  a.wpag_url AS a_wpag_url,
+  a.wpag_type AS a_wpag_type,
+  a.wpag_char_cnt AS a_wpag_char_cnt,
+  a.wpag_link_cnt AS a_wpag_link_cnt,
+  a.wpag_image_cnt AS a_wpag_image_cnt,
+  a.wpag_max_ad_cnt AS a_wpag_max_ad_cnt,
+  GET_JSON_OBJECT(a.source_null_mask, '$.null_columns') AS null_columns,
+  a.next_start_date AS next_start_date
+FROM root_history a
+WHERE (a.op_type IS NULL OR a.op_type <> 'D')
+),
+expressions_1 AS (
+SELECT
+  a_wpag_web_page_id,
+  a_source_version,
+  a_effective_from_raw,
+  a_source_valid_to_raw,
+  a_wpag_create_date,
+  a_wpag_access_date,
+  a_wpag_autogen_flag,
+  a_customer_id,
+  a_wpag_url,
+  a_wpag_type,
+  a_wpag_char_cnt,
+  a_wpag_link_cnt,
+  a_wpag_image_cnt,
+  a_wpag_max_ad_cnt,
+  null_columns,
+  next_start_date,
+  ((CAST((ASCII(SUBSTR(a_wpag_web_page_id, 1, 1)) - 65) AS BIGINT) * 1 + CAST((ASCII(SUBSTR(a_wpag_web_page_id, 2, 1)) - 65) AS BIGINT) * 16 + CAST((ASCII(SUBSTR(a_wpag_web_page_id, 3, 1)) - 65) AS BIGINT) * 256 + CAST((ASCII(SUBSTR(a_wpag_web_page_id, 4, 1)) - 65) AS BIGINT) * 4096 + CAST((ASCII(SUBSTR(a_wpag_web_page_id, 5, 1)) - 65) AS BIGINT) * 65536 + CAST((ASCII(SUBSTR(a_wpag_web_page_id, 6, 1)) - 65) AS BIGINT) * 1048576 + CAST((ASCII(SUBSTR(a_wpag_web_page_id, 7, 1)) - 65) AS BIGINT) * 16777216 + CAST((ASCII(SUBSTR(a_wpag_web_page_id, 8, 1)) - 65) AS BIGINT) * 268435456) * 4294967296 + (CAST((ASCII(SUBSTR(a_wpag_web_page_id, 9, 1)) - 65) AS BIGINT) * 1 + CAST((ASCII(SUBSTR(a_wpag_web_page_id, 10, 1)) - 65) AS BIGINT) * 16 + CAST((ASCII(SUBSTR(a_wpag_web_page_id, 11, 1)) - 65) AS BIGINT) * 256 + CAST((ASCII(SUBSTR(a_wpag_web_page_id, 12, 1)) - 65) AS BIGINT) * 4096 + CAST((ASCII(SUBSTR(a_wpag_web_page_id, 13, 1)) - 65) AS BIGINT) * 65536 + CAST((ASCII(SUBSTR(a_wpag_web_page_id, 14, 1)) - 65) AS BIGINT) * 1048576 + CAST((ASCII(SUBSTR(a_wpag_web_page_id, 15, 1)) - 65) AS BIGINT) * 16777216 + CAST((ASCII(SUBSTR(a_wpag_web_page_id, 16, 1)) - 65) AS BIGINT) * 268435456)) AS expr_001,
+  (DATEDIFF(CAST(SUBSTR(CAST(a_wpag_create_date AS STRING), 1, 10) AS DATE), DATE '1970-01-01', 'dd') + 2440588) AS expr_003,
+  (DATEDIFF(CAST(SUBSTR(CAST(a_wpag_access_date AS STRING), 1, 10) AS DATE), DATE '1970-01-01', 'dd') + 2440588) AS expr_004,
+  ((CAST((ASCII(SUBSTR(a_customer_id, 1, 1)) - 65) AS BIGINT) * 1 + CAST((ASCII(SUBSTR(a_customer_id, 2, 1)) - 65) AS BIGINT) * 16 + CAST((ASCII(SUBSTR(a_customer_id, 3, 1)) - 65) AS BIGINT) * 256 + CAST((ASCII(SUBSTR(a_customer_id, 4, 1)) - 65) AS BIGINT) * 4096 + CAST((ASCII(SUBSTR(a_customer_id, 5, 1)) - 65) AS BIGINT) * 65536 + CAST((ASCII(SUBSTR(a_customer_id, 6, 1)) - 65) AS BIGINT) * 1048576 + CAST((ASCII(SUBSTR(a_customer_id, 7, 1)) - 65) AS BIGINT) * 16777216 + CAST((ASCII(SUBSTR(a_customer_id, 8, 1)) - 65) AS BIGINT) * 268435456) * 4294967296 + (CAST((ASCII(SUBSTR(a_customer_id, 9, 1)) - 65) AS BIGINT) * 1 + CAST((ASCII(SUBSTR(a_customer_id, 10, 1)) - 65) AS BIGINT) * 16 + CAST((ASCII(SUBSTR(a_customer_id, 11, 1)) - 65) AS BIGINT) * 256 + CAST((ASCII(SUBSTR(a_customer_id, 12, 1)) - 65) AS BIGINT) * 4096 + CAST((ASCII(SUBSTR(a_customer_id, 13, 1)) - 65) AS BIGINT) * 65536 + CAST((ASCII(SUBSTR(a_customer_id, 14, 1)) - 65) AS BIGINT) * 1048576 + CAST((ASCII(SUBSTR(a_customer_id, 15, 1)) - 65) AS BIGINT) * 16777216 + CAST((ASCII(SUBSTR(a_customer_id, 16, 1)) - 65) AS BIGINT) * 268435456)) AS expr_005
+FROM source_rows
+),
+expressions_2 AS (
+SELECT
+  a_wpag_web_page_id,
+  a_source_version,
+  a_effective_from_raw,
+  a_source_valid_to_raw,
+  a_wpag_create_date,
+  a_wpag_access_date,
+  a_wpag_autogen_flag,
+  a_customer_id,
+  a_wpag_url,
+  a_wpag_type,
+  a_wpag_char_cnt,
+  a_wpag_link_cnt,
+  a_wpag_image_cnt,
+  a_wpag_max_ad_cnt,
+  null_columns,
+  next_start_date,
+  expr_001,
+  expr_003,
+  expr_004,
+  expr_005,
+  CASE WHEN expr_001 IS NULL OR a_source_version IS NULL THEN NULL WHEN a_source_version <= (CASE expr_001 % 6 WHEN 1 THEN 1 WHEN 2 THEN 2 WHEN 4 THEN 3 END) THEN expr_001 + a_source_version - 1 ELSE -(expr_001 * 1000000 + a_source_version) END AS expr_002
+FROM expressions_1
+)
+SELECT
+  CAST(CASE WHEN INSTR(null_columns, '"wp_page_sk"') > 0 THEN NULL ELSE expr_002 END AS BIGINT) AS wp_web_page_sk,
+  CAST(CASE WHEN INSTR(null_columns, '"wp_page_id"') > 0 THEN NULL ELSE a_wpag_web_page_id END AS STRING) AS wp_web_page_id,
+  CAST(SUBSTR(CAST(CASE WHEN INSTR(null_columns, '"wp_rec_start_date_id"') > 0 THEN NULL ELSE a_effective_from_raw END AS STRING), 1, 10) AS DATE) AS wp_rec_start_date,
+  CAST(SUBSTR(CAST(CASE WHEN INSTR(null_columns, '"wp_rec_end_date_id"') > 0 THEN NULL ELSE a_source_valid_to_raw END AS STRING), 1, 10) AS DATE) AS wp_rec_end_date,
+  CAST(CASE WHEN INSTR(null_columns, '"wp_creation_date_sk"') > 0 THEN NULL ELSE expr_003 END AS BIGINT) AS wp_creation_date_sk,
+  CAST(CASE WHEN INSTR(null_columns, '"wp_access_date_sk"') > 0 THEN NULL ELSE expr_004 END AS BIGINT) AS wp_access_date_sk,
+  CAST(CASE WHEN INSTR(null_columns, '"wp_autogen_flag"') > 0 THEN NULL ELSE a_wpag_autogen_flag END AS STRING) AS wp_autogen_flag,
+  CAST(CASE WHEN INSTR(null_columns, '"wp_customer_sk"') > 0 THEN NULL ELSE expr_005 END AS BIGINT) AS wp_customer_sk,
+  CAST(CASE WHEN INSTR(null_columns, '"wp_url"') > 0 THEN NULL ELSE a_wpag_url END AS STRING) AS wp_url,
+  CAST(CASE WHEN INSTR(null_columns, '"wp_type"') > 0 THEN NULL ELSE a_wpag_type END AS STRING) AS wp_type,
+  CAST(CASE WHEN INSTR(null_columns, '"wp_char_count"') > 0 THEN NULL ELSE a_wpag_char_cnt END AS BIGINT) AS wp_char_count,
+  CAST(CASE WHEN INSTR(null_columns, '"wp_link_count"') > 0 THEN NULL ELSE a_wpag_link_cnt END AS BIGINT) AS wp_link_count,
+  CAST(CASE WHEN INSTR(null_columns, '"wp_image_count"') > 0 THEN NULL ELSE a_wpag_image_cnt END AS BIGINT) AS wp_image_count,
+  CAST(CASE WHEN INSTR(null_columns, '"wp_max_ad_count"') > 0 THEN NULL ELSE a_wpag_max_ad_cnt END AS BIGINT) AS wp_max_ad_count,
+  CAST(expr_002 AS BIGINT) AS bench_key,
+  CAST(a_wpag_web_page_id AS STRING) AS bench_id,
+  CAST(a_source_version AS BIGINT) AS bench_source_version,
+  CAST(SUBSTR(CAST(a_effective_from_raw AS STRING), 1, 10) AS DATE) AS bench_valid_from,
+  CAST(SUBSTR(CAST(CASE WHEN next_start_date IS NULL THEN CAST(SUBSTR(CAST(a_source_valid_to_raw AS STRING), 1, 10) AS DATE) WHEN CAST(SUBSTR(CAST(a_source_valid_to_raw AS STRING), 1, 10) AS DATE) IS NULL THEN CAST(SUBSTR(CAST(DATEADD(next_start_date, -1, 'dd') AS STRING), 1, 10) AS DATE) WHEN CAST(SUBSTR(CAST(a_source_valid_to_raw AS STRING), 1, 10) AS DATE) <= CAST(SUBSTR(CAST(DATEADD(next_start_date, -1, 'dd') AS STRING), 1, 10) AS DATE) THEN CAST(SUBSTR(CAST(a_source_valid_to_raw AS STRING), 1, 10) AS DATE) ELSE CAST(SUBSTR(CAST(DATEADD(next_start_date, -1, 'dd') AS STRING), 1, 10) AS DATE) END AS STRING), 1, 10) AS DATE) AS bench_valid_to
+FROM expressions_2;

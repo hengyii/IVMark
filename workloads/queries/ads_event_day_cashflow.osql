@@ -1,0 +1,42 @@
+-- Copyright (c) 2026, Alibaba Cloud and its affiliates.
+-- SPDX-License-Identifier: Apache-2.0
+
+-- A04: gross on sale date less refund on return date, exactly once.
+-- Do not use S09's sale-cohort refund/net amounts for event-date cashflow.
+WITH sales AS (
+    SELECT channel, sold_date AS event_date,
+           SUM(order_count) AS order_count,
+           SUM(gross_known) AS gross_known,
+           SUM(gross_unknown) AS gross_unknown
+    FROM dws_channel_day
+    GROUP BY channel, sold_date
+), returns AS (
+    SELECT channel, return_date AS event_date,
+           SUM(return_count) AS return_count,
+           SUM(refund_known) AS refund_known,
+           SUM(refund_unknown) AS refund_unknown
+    FROM dws_return_reason_day
+    GROUP BY channel, return_date
+), events AS (
+    SELECT COALESCE(s.channel, r.channel) AS channel,
+           COALESCE(s.event_date, r.event_date) AS event_date,
+           COALESCE(s.order_count, 0) AS order_count,
+           COALESCE(r.return_count, 0) AS return_count,
+           COALESCE(s.gross_known, 0) AS gross_known,
+           COALESCE(s.gross_unknown, 0) AS gross_unknown,
+           COALESCE(r.refund_known, 0) AS refund_known,
+           COALESCE(r.refund_unknown, 0) AS refund_unknown
+    FROM sales s
+    FULL OUTER JOIN returns r
+      ON (CASE WHEN s.channel IS NULL THEN 'N' ELSE CONCAT('V', s.channel) END = CASE WHEN r.channel IS NULL THEN 'N' ELSE CONCAT('V', r.channel) END)
+     AND (CASE WHEN s.event_date IS NULL THEN 'N' ELSE CONCAT('V', CAST(s.event_date AS STRING)) END = CASE WHEN r.event_date IS NULL THEN 'N' ELSE CONCAT('V', CAST(r.event_date AS STRING)) END)
+)
+SELECT channel, event_date, order_count, return_count,
+       gross_known, gross_unknown,
+       CASE WHEN gross_unknown = 0 THEN gross_known END AS gross_total,
+       refund_known, refund_unknown,
+       CASE WHEN refund_unknown = 0 THEN refund_known END AS refund_total,
+       gross_known - refund_known AS cashflow_known,
+       CASE WHEN gross_unknown = 0 AND refund_unknown = 0
+            THEN gross_known - refund_known END AS cashflow_total
+FROM events;

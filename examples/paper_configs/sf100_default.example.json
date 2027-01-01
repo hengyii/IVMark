@@ -1,0 +1,29 @@
+{
+  "description": "Default IVMark SF100 main experiment settings (Section 5.1)",
+  "topology": "workloads/topo.json",
+  "scale_factor": 100,
+  "seed": 42,
+  "batches": 2,
+  "controls": [
+    {"clock": {"observed_start": "2003-01-01", "observed_end": "2003-04-30", "report_as_of": "2003-03-31", "stock_max_age_days": 7, "top_k": 10}},
+    {"clock": {"observed_start": "2003-01-01", "observed_end": "2003-04-30", "report_as_of": "2003-04-07", "stock_max_age_days": 7, "top_k": 10}},
+    {"clock": {"observed_start": "2003-01-01", "observed_end": "2003-04-30", "report_as_of": "2003-04-14", "stock_max_age_days": 7, "top_k": 10}}
+  ],
+  "data": {
+    "cdc": {
+      "delta_size": "S3",
+      "delta_fraction": 0.01,
+      "profile": "C-etl",
+      "insert_update_delete_ratio": [70, 20, 10],
+      "lookback_days": 7,
+      "advance_clock_days": 7,
+      "round_granularity": "day"
+    }
+  },
+  "metrics": {
+    "coverage_denominator": 72,
+    "headline_latency": "L_CP (parallel DAG critical-path latency)",
+    "auxiliary_time": "T_sum (summed per-view refresh time, reported separately)",
+    "speedup_formula": "FULL / INC (>1.0 favors INC)"
+  }
+}

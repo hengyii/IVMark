@@ -1,0 +1,144 @@
+{
+  "version": "benchmark-data-v1",
+  "scale": 1000,
+  "seed": 42,
+  "cdc": {
+    "groups": [
+      "catalog_orders",
+      "store_orders",
+      "web_orders",
+      "inventory",
+      "item",
+      "customer",
+      "store",
+      "web_page",
+      "web_site",
+      "promotion",
+      "catalog_page",
+      "customer_address",
+      "warehouse"
+    ],
+    "profile": "C-etl",
+    "delta_size": "S3",
+    "inventory_policy": "shipment-v1",
+    "profiles": {
+      "retail-item": [
+        10,
+        80,
+        10
+      ],
+      "retail-customer": [
+        10,
+        90,
+        0
+      ],
+      "update-only": [
+        0,
+        100,
+        0
+      ],
+      "retail-cycle": [
+        20,
+        80,
+        0
+      ]
+    },
+    "delta_sizes": {
+      "customer-small": "0.0001"
+    },
+    "group_options": {
+      "item": {
+        "profile": "retail-item",
+        "delta_size": "S1"
+      },
+      "customer": {
+        "profile": "retail-customer",
+        "delta_size": "customer-small"
+      },
+      "store": {
+        "profile": "update-only",
+        "cadence": [
+          1,
+          5
+        ],
+        "fixed_counts": [
+          0,
+          1,
+          0
+        ]
+      },
+      "web_page": {
+        "profile": "update-only",
+        "cadence": [
+          1,
+          5
+        ],
+        "fixed_counts": [
+          0,
+          1,
+          0
+        ]
+      },
+      "web_site": {
+        "profile": "update-only",
+        "cadence": [
+          1,
+          10
+        ],
+        "fixed_counts": [
+          0,
+          1,
+          0
+        ]
+      },
+      "promotion": {
+        "profile": "retail-cycle",
+        "cadence": [
+          1,
+          7
+        ],
+        "fixed_counts": [
+          2,
+          8,
+          0
+        ]
+      },
+      "catalog_page": {
+        "profile": "retail-cycle",
+        "cadence": [
+          1,
+          30
+        ],
+        "fixed_counts": [
+          2,
+          8,
+          0
+        ]
+      },
+      "customer_address": {
+        "profile": "update-only",
+        "cadence": [
+          1,
+          5
+        ],
+        "fixed_counts": [
+          0,
+          1,
+          0
+        ]
+      },
+      "warehouse": {
+        "profile": "update-only",
+        "cadence": [
+          1,
+          15
+        ],
+        "fixed_counts": [
+          0,
+          1,
+          0
+        ]
+      }
+    }
+  }
+}

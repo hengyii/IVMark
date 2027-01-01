@@ -1,0 +1,5 @@
+stage,scanned_rows,output_delta_rows,delete_share_pct
+ODS,,699000,19.8
+DWD,76160000,6448000,25.8
+DWS,3787000000,121400000,45.9
+ADS,1244000000,9392000,46.5

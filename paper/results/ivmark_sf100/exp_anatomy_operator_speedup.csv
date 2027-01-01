@@ -1,0 +1,5 @@
+operator,view,maxcompute,system_x,system_y
+Star join,dwd_store_sales,11.05,5.64,2.79
+Date filter,dws_sales_lines,3.53,0.08,0.25
+28d window,dwd_recent_store_sales,0.69,0.35,0.51
+Self-join,dws_basket_pairs,2.83,0.20,0.35

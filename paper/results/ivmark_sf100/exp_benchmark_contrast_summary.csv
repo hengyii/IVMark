@@ -1,0 +1,10 @@
+benchmark,system,s_cost
+TPC-DS,MaxCompute,2.17
+TPC-DS,System X,0.18
+TPC-DS,System Y,0.43
+TPC-DI,MaxCompute,0.88
+TPC-DI,System X,1.10
+TPC-DI,System Y,0.94
+IVMark,MaxCompute,3.12
+IVMark,System X,0.29
+IVMark,System Y,0.50

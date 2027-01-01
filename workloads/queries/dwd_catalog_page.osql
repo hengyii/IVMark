@@ -1,0 +1,47 @@
+-- Copyright (c) 2026, Alibaba Cloud and its affiliates.
+-- SPDX-License-Identifier: Apache-2.0
+
+WITH
+source_rows AS (
+SELECT
+  a.cpag_id AS a_cpag_id,
+  a.cpag_start_date AS a_cpag_start_date,
+  a.cpag_end_date AS a_cpag_end_date,
+  a.cpag_department AS a_cpag_department,
+  a.cpag_catalog_number AS a_cpag_catalog_number,
+  a.cpag_catalog_page_number AS a_cpag_catalog_page_number,
+  a.cpag_description AS a_cpag_description,
+  a.cpag_type AS a_cpag_type,
+  GET_JSON_OBJECT(a.source_null_mask, '$.null_columns') AS null_columns
+FROM s_catalog_page a
+WHERE (a.op_type IS NULL OR a.op_type <> 'D')
+),
+expressions_1 AS (
+SELECT
+  a_cpag_id,
+  a_cpag_start_date,
+  a_cpag_end_date,
+  a_cpag_department,
+  a_cpag_catalog_number,
+  a_cpag_catalog_page_number,
+  a_cpag_description,
+  a_cpag_type,
+  null_columns,
+  ((CAST((ASCII(SUBSTR(a_cpag_id, 1, 1)) - 65) AS BIGINT) * 1 + CAST((ASCII(SUBSTR(a_cpag_id, 2, 1)) - 65) AS BIGINT) * 16 + CAST((ASCII(SUBSTR(a_cpag_id, 3, 1)) - 65) AS BIGINT) * 256 + CAST((ASCII(SUBSTR(a_cpag_id, 4, 1)) - 65) AS BIGINT) * 4096 + CAST((ASCII(SUBSTR(a_cpag_id, 5, 1)) - 65) AS BIGINT) * 65536 + CAST((ASCII(SUBSTR(a_cpag_id, 6, 1)) - 65) AS BIGINT) * 1048576 + CAST((ASCII(SUBSTR(a_cpag_id, 7, 1)) - 65) AS BIGINT) * 16777216 + CAST((ASCII(SUBSTR(a_cpag_id, 8, 1)) - 65) AS BIGINT) * 268435456) * 4294967296 + (CAST((ASCII(SUBSTR(a_cpag_id, 9, 1)) - 65) AS BIGINT) * 1 + CAST((ASCII(SUBSTR(a_cpag_id, 10, 1)) - 65) AS BIGINT) * 16 + CAST((ASCII(SUBSTR(a_cpag_id, 11, 1)) - 65) AS BIGINT) * 256 + CAST((ASCII(SUBSTR(a_cpag_id, 12, 1)) - 65) AS BIGINT) * 4096 + CAST((ASCII(SUBSTR(a_cpag_id, 13, 1)) - 65) AS BIGINT) * 65536 + CAST((ASCII(SUBSTR(a_cpag_id, 14, 1)) - 65) AS BIGINT) * 1048576 + CAST((ASCII(SUBSTR(a_cpag_id, 15, 1)) - 65) AS BIGINT) * 16777216 + CAST((ASCII(SUBSTR(a_cpag_id, 16, 1)) - 65) AS BIGINT) * 268435456)) AS expr_001,
+  (DATEDIFF(CAST(SUBSTR(CAST(a_cpag_start_date AS STRING), 1, 10) AS DATE), DATE '1970-01-01', 'dd') + 2440588) AS expr_002,
+  (DATEDIFF(CAST(SUBSTR(CAST(a_cpag_end_date AS STRING), 1, 10) AS DATE), DATE '1970-01-01', 'dd') + 2440588) AS expr_003
+FROM source_rows
+)
+SELECT
+  CAST(CASE WHEN INSTR(null_columns, '"cp_catalog_page_sk"') > 0 THEN NULL ELSE expr_001 END AS BIGINT) AS cp_catalog_page_sk,
+  CAST(CASE WHEN INSTR(null_columns, '"cp_catalog_page_id"') > 0 THEN NULL ELSE a_cpag_id END AS STRING) AS cp_catalog_page_id,
+  CAST(CASE WHEN INSTR(null_columns, '"cp_start_date_id"') > 0 THEN NULL ELSE expr_002 END AS BIGINT) AS cp_start_date_sk,
+  CAST(CASE WHEN INSTR(null_columns, '"cp_end_date_id"') > 0 THEN NULL ELSE expr_003 END AS BIGINT) AS cp_end_date_sk,
+  CAST(CASE WHEN INSTR(null_columns, '"cp_department"') > 0 THEN NULL ELSE a_cpag_department END AS STRING) AS cp_department,
+  CAST(CASE WHEN INSTR(null_columns, '"cp_catalog_number"') > 0 THEN NULL ELSE a_cpag_catalog_number END AS BIGINT) AS cp_catalog_number,
+  CAST(CASE WHEN INSTR(null_columns, '"cp_catalog_page_number"') > 0 THEN NULL ELSE a_cpag_catalog_page_number END AS BIGINT) AS cp_catalog_page_number,
+  CAST(CASE WHEN INSTR(null_columns, '"cp_description"') > 0 THEN NULL ELSE a_cpag_description END AS STRING) AS cp_description,
+  CAST(CASE WHEN INSTR(null_columns, '"cp_type"') > 0 THEN NULL ELSE a_cpag_type END AS STRING) AS cp_type,
+  CAST(expr_001 AS BIGINT) AS bench_key,
+  CAST(a_cpag_id AS STRING) AS bench_id
+FROM expressions_1;

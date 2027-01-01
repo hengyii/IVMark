@@ -1,0 +1,63 @@
+-- Copyright (c) 2026, Alibaba Cloud and its affiliates.
+-- SPDX-License-Identifier: Apache-2.0
+
+-- A missing previous calendar month must not use the previous observed month.
+WITH months AS (
+    SELECT store_id,
+           CAST(CONCAT(SUBSTR(CAST(sold_date AS STRING), 1, 7), '-01') AS DATE) AS month_start,
+           SUM(order_count) AS order_count,
+           SUM(gross_known) AS gross_known,
+           SUM(gross_unknown) AS gross_unknown,
+           SUM(refund_known) AS refund_known,
+           SUM(refund_unknown) AS refund_unknown,
+           SUM(net_known) AS net_known
+    FROM dws_store_day
+    GROUP BY store_id,
+             CAST(CONCAT(SUBSTR(CAST(sold_date AS STRING), 1, 7), '-01') AS DATE)
+), lagged AS (
+    SELECT months.*,
+           LAG(month_start) OVER (PARTITION BY store_id ORDER BY month_start) AS lag_month_start,
+           LAG(order_count) OVER (PARTITION BY store_id ORDER BY month_start) AS lag_order_count,
+           LAG(gross_known) OVER (PARTITION BY store_id ORDER BY month_start) AS lag_gross_known,
+           LAG(gross_unknown) OVER (PARTITION BY store_id ORDER BY month_start) AS lag_gross_unknown,
+           LAG(refund_known) OVER (PARTITION BY store_id ORDER BY month_start) AS lag_refund_known,
+           LAG(refund_unknown) OVER (PARTITION BY store_id ORDER BY month_start) AS lag_refund_unknown,
+           LAG(net_known) OVER (PARTITION BY store_id ORDER BY month_start) AS lag_net_known
+    FROM months
+)
+SELECT c.store_id, c.month_start, c.order_count,
+       c.gross_known, c.gross_unknown,
+       CASE WHEN c.gross_unknown = 0 THEN c.gross_known END AS gross_total,
+       c.refund_known, c.refund_unknown,
+       CASE WHEN c.refund_unknown = 0 THEN c.refund_known END AS refund_total,
+       c.net_known,
+       CASE WHEN c.gross_unknown = 0 AND c.refund_unknown = 0 THEN c.net_known END AS net_total,
+       CASE WHEN c.lag_month_start = CAST(DATEADD(c.month_start, -1, 'mm') AS DATE)
+            THEN c.lag_month_start END AS previous_month_start,
+       CASE WHEN c.lag_month_start = CAST(DATEADD(c.month_start, -1, 'mm') AS DATE)
+            THEN c.lag_order_count END AS previous_order_count,
+       CASE WHEN c.lag_month_start = CAST(DATEADD(c.month_start, -1, 'mm') AS DATE)
+            THEN c.lag_gross_known END AS previous_gross_known,
+       CASE WHEN c.lag_month_start = CAST(DATEADD(c.month_start, -1, 'mm') AS DATE)
+            THEN c.lag_gross_unknown END AS previous_gross_unknown,
+       CASE WHEN c.lag_month_start = CAST(DATEADD(c.month_start, -1, 'mm') AS DATE) AND c.lag_gross_unknown = 0
+            THEN c.lag_gross_known END AS previous_gross_total,
+       CASE WHEN c.lag_month_start = CAST(DATEADD(c.month_start, -1, 'mm') AS DATE)
+            THEN c.lag_refund_known END AS previous_refund_known,
+       CASE WHEN c.lag_month_start = CAST(DATEADD(c.month_start, -1, 'mm') AS DATE)
+            THEN c.lag_refund_unknown END AS previous_refund_unknown,
+       CASE WHEN c.lag_month_start = CAST(DATEADD(c.month_start, -1, 'mm') AS DATE) AND c.lag_refund_unknown = 0
+            THEN c.lag_refund_known END AS previous_refund_total,
+       CASE WHEN c.lag_month_start = CAST(DATEADD(c.month_start, -1, 'mm') AS DATE)
+            THEN c.lag_net_known END AS previous_net_known,
+       CASE WHEN c.lag_month_start = CAST(DATEADD(c.month_start, -1, 'mm') AS DATE)
+                  AND c.lag_gross_unknown = 0 AND c.lag_refund_unknown = 0
+            THEN c.lag_net_known END AS previous_net_total,
+       CASE WHEN c.lag_month_start = CAST(DATEADD(c.month_start, -1, 'mm') AS DATE)
+                  AND c.gross_unknown = 0 AND c.lag_gross_unknown = 0 AND c.lag_gross_known <> 0
+            THEN 1.0 * (c.gross_known - c.lag_gross_known) / c.lag_gross_known END AS gross_growth_rate,
+       CASE WHEN c.lag_month_start = CAST(DATEADD(c.month_start, -1, 'mm') AS DATE)
+                  AND c.gross_unknown = 0 AND c.refund_unknown = 0
+                  AND c.lag_gross_unknown = 0 AND c.lag_refund_unknown = 0 AND c.lag_net_known <> 0
+            THEN 1.0 * (c.net_known - c.lag_net_known) / c.lag_net_known END AS net_growth_rate
+FROM lagged c;

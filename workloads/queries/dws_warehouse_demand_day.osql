@@ -1,0 +1,14 @@
+-- Copyright (c) 2026, Alibaba Cloud and its affiliates.
+-- SPDX-License-Identifier: Apache-2.0
+
+-- S22: online demand uses unmasked business items across all versions.
+SELECT
+    channel,
+    warehouse_sk,
+    item_id,
+    sold_date,
+    SUM(COALESCE(quantity, 0)) AS quantity_known,
+    SUM(CASE WHEN quantity IS NULL THEN 1 ELSE 0 END) AS quantity_unknown
+FROM dws_sales_lines
+WHERE channel IN ('catalog', 'web')
+GROUP BY channel, warehouse_sk, item_id, sold_date;

@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=64", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ivmark"
+version = "0.1.0"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = ["sqlglot>=30,<31"]
+
+[project.scripts]
+ivmark = "ivmark.cli:main"
+
+[project.optional-dependencies]
+verify = ["duckdb>=1"]
+test = ["pytest>=7", "duckdb>=1", "sqlglot>=30,<31"]
+figures = ["matplotlib>=3"]
+
+[tool.setuptools]
+license-files = ["LICENSE", "NOTICE"]

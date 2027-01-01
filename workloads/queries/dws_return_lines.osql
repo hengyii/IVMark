@@ -1,0 +1,59 @@
+-- Copyright (c) 2026, Alibaba Cloud and its affiliates.
+-- SPDX-License-Identifier: Apache-2.0
+
+-- S02: return and refund customer roles follow the source lineage.
+WITH returns AS (
+    SELECT
+        'store' AS channel,
+        bench_order_id AS order_id,
+        bench_line_number AS line_number,
+        bench_item_sk AS item_sk,
+        bench_item_id AS item_id,
+        CAST(bench_return_date AS DATE) AS return_date,
+        sr_return_quantity AS quantity,
+        sr_return_amt AS refund,
+        bench_reason_sk AS reason_sk,
+        sr_customer_sk AS return_customer_sk,
+        sr_customer_sk AS refund_customer_sk
+    FROM dwd_store_returns
+    UNION ALL
+    SELECT
+        'catalog' AS channel,
+        bench_order_id AS order_id,
+        bench_line_number AS line_number,
+        bench_item_sk AS item_sk,
+        bench_item_id AS item_id,
+        CAST(bench_return_date AS DATE) AS return_date,
+        cr_return_quantity AS quantity,
+        cr_return_amount AS refund,
+        bench_reason_sk AS reason_sk,
+        cr_returning_customer_sk AS return_customer_sk,
+        cr_refunded_customer_sk AS refund_customer_sk
+    FROM dwd_catalog_returns
+    UNION ALL
+    SELECT
+        'web' AS channel,
+        bench_order_id AS order_id,
+        bench_line_number AS line_number,
+        bench_item_sk AS item_sk,
+        bench_item_id AS item_id,
+        CAST(bench_return_date AS DATE) AS return_date,
+        wr_return_quantity AS quantity,
+        wr_return_amt AS refund,
+        bench_reason_sk AS reason_sk,
+        wr_returning_customer_sk AS return_customer_sk,
+        wr_refunded_customer_sk AS refund_customer_sk
+    FROM dwd_web_returns
+)
+SELECT /*+ MAPJOIN(v) */
+    r.channel, r.order_id, r.line_number, r.item_sk, r.item_id, r.return_date,
+    r.quantity, r.refund, r.reason_sk, r.return_customer_sk, r.refund_customer_sk
+FROM returns r
+JOIN pipeline_visible_dates v
+  ON r.return_date = v.dt
+UNION ALL
+SELECT
+    r.channel, r.order_id, r.line_number, r.item_sk, r.item_id, r.return_date,
+    r.quantity, r.refund, r.reason_sk, r.return_customer_sk, r.refund_customer_sk
+FROM returns r
+WHERE r.return_date IS NULL;

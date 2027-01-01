@@ -1,0 +1,41 @@
+-- Copyright (c) 2026, Alibaba Cloud and its affiliates.
+-- SPDX-License-Identifier: Apache-2.0
+
+-- S24: use DWD's tombstone-aware validity boundaries. A historical identity
+-- with no currently valid row is INACTIVE, never silently dropped.
+WITH items AS (
+    SELECT bench_id AS item_id
+    FROM dwd_item
+    GROUP BY bench_id
+), ranked AS (
+    SELECT /*+ MAPJOIN(c) */
+        i.bench_id AS item_id,
+        i.bench_key AS item_sk,
+        i.i_category_id AS category_id,
+        i.i_category AS category_name,
+        i.i_product_name AS item_name,
+        ROW_NUMBER() OVER (
+            PARTITION BY i.bench_id
+            ORDER BY i.bench_valid_from DESC,
+                     i.bench_source_version DESC,
+                     i.bench_key DESC
+        ) AS item_rank
+    FROM dwd_item i
+    CROSS JOIN pipeline_clock c
+    WHERE i.bench_valid_from <= c.report_as_of
+      AND (i.bench_valid_to IS NULL OR i.bench_valid_to >= c.report_as_of)
+), active_items AS (
+    SELECT item_id, item_sk, category_id, category_name, item_name, item_rank
+    FROM ranked
+    WHERE item_rank = 1
+)
+SELECT
+    i.item_id AS item_id,
+    a.item_sk AS item_sk,
+    COALESCE(CAST(a.category_id AS STRING), 'UNCLASSIFIED') AS category_id,
+    a.category_name AS category_name,
+    a.item_name AS item_name,
+    CASE WHEN a.item_rank IS NULL THEN 'INACTIVE' ELSE 'ACTIVE' END AS item_status
+FROM items i
+LEFT JOIN active_items a
+    ON (i.item_id <=> a.item_id);

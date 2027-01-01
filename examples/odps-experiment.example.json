@@ -1,0 +1,99 @@
+{
+  "version": "paper-experiment-v1",
+  "platform": "odps",
+  "namespace": "odps_retail_sf100_r1",
+  "batches": 2,
+  "target": {
+    "endpoint": "https://service.cn-shanghai.maxcompute.aliyun.com/api",
+    "project": "YOUR_ODPS_PROJECT",
+    "schema": null
+  },
+  "data": {
+    "version": "benchmark-data-v1",
+    "scale": 100,
+    "seed": 42,
+    "cdc": {
+      "groups": [
+        "catalog_orders",
+        "store_orders",
+        "web_orders",
+        "inventory",
+        "item",
+        "customer",
+        "store",
+        "web_page",
+        "web_site",
+        "promotion",
+        "catalog_page",
+        "customer_address",
+        "warehouse"
+      ],
+      "profile": "C-etl",
+      "delta_size": "S3",
+      "inventory_policy": "shipment-v1",
+      "profiles": {
+        "retail-item": [10, 80, 10],
+        "retail-customer": [10, 90, 0],
+        "update-only": [0, 100, 0],
+        "retail-cycle": [20, 80, 0]
+      },
+      "delta_sizes": {
+        "customer-small": "0.0001"
+      },
+      "group_options": {
+        "item": {"profile": "retail-item", "delta_size": "S1"},
+        "customer": {"profile": "retail-customer", "delta_size": "customer-small"},
+        "store": {"profile": "update-only", "cadence": [1, 5], "fixed_counts": [0, 1, 0]},
+        "web_page": {"profile": "update-only", "cadence": [1, 5], "fixed_counts": [0, 1, 0]},
+        "web_site": {"profile": "update-only", "cadence": [1, 10], "fixed_counts": [0, 1, 0]},
+        "promotion": {"profile": "retail-cycle", "cadence": [1, 7], "fixed_counts": [2, 8, 0]},
+        "catalog_page": {"profile": "retail-cycle", "cadence": [1, 30], "fixed_counts": [2, 8, 0]},
+        "customer_address": {"profile": "update-only", "cadence": [1, 5], "fixed_counts": [0, 1, 0]},
+        "warehouse": {"profile": "update-only", "cadence": [1, 15], "fixed_counts": [0, 1, 0]}
+      }
+    }
+  },
+  "controls": [
+    {
+      "clock": {
+        "report_as_of": "2003-03-31",
+        "observed_start": "2003-01-01",
+        "observed_end": "2003-04-30",
+        "top_k": 10,
+        "stock_max_age_days": 7
+      },
+      "expected_warehouses": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]
+    },
+    {
+      "clock": {
+        "report_as_of": "2003-04-01",
+        "observed_start": "2003-01-01",
+        "observed_end": "2003-04-30",
+        "top_k": 10,
+        "stock_max_age_days": 7
+      },
+      "expected_warehouses": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]
+    },
+    {
+      "clock": {
+        "report_as_of": "2003-04-02",
+        "observed_start": "2003-01-01",
+        "observed_end": "2003-04-30",
+        "top_k": 10,
+        "stock_max_age_days": 7
+      },
+      "expected_warehouses": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]
+    }
+  ],
+  "options": {
+    "resource": "ivmark_generator.jar",
+    "shards": 32,
+    "buckets": 32,
+    "hints": {}
+  },
+  "limits": {
+    "deadline_utc": "2027-12-31T00:00:00+00:00",
+    "row_limit": 100000,
+    "timeout_seconds": 86400
+  }
+}

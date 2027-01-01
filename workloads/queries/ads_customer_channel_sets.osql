@@ -1,0 +1,36 @@
+-- Copyright (c) 2026, Alibaba Cloud and its affiliates.
+-- SPDX-License-Identifier: Apache-2.0
+
+WITH monthly_buyers AS (
+    SELECT
+        CAST(CONCAT(SUBSTR(CAST(sold_date AS STRING), 1, 7), '-01') AS DATE) AS month_start,
+        buyer_sk,
+        channel
+    FROM dws_customer_day
+    WHERE buyer_sk IS NOT NULL
+      AND sold_date IS NOT NULL
+      AND order_count > 0
+), online_buyers AS (
+    SELECT month_start, buyer_sk FROM monthly_buyers WHERE channel = 'catalog'
+    UNION
+    SELECT month_start, buyer_sk FROM monthly_buyers WHERE channel = 'web'
+), any_channel AS (
+    SELECT month_start, buyer_sk FROM monthly_buyers WHERE channel = 'store'
+    UNION
+    SELECT month_start, buyer_sk FROM monthly_buyers WHERE channel = 'catalog'
+    UNION
+    SELECT month_start, buyer_sk FROM monthly_buyers WHERE channel = 'web'
+), store_and_web AS (
+    SELECT month_start, buyer_sk FROM monthly_buyers WHERE channel = 'store'
+    INTERSECT
+    SELECT month_start, buyer_sk FROM monthly_buyers WHERE channel = 'web'
+), store_only AS (
+    SELECT month_start, buyer_sk FROM monthly_buyers WHERE channel = 'store'
+    EXCEPT
+    SELECT month_start, buyer_sk FROM online_buyers
+)
+SELECT month_start, buyer_sk, 'ANY_CHANNEL' AS cohort FROM any_channel
+UNION ALL
+SELECT month_start, buyer_sk, 'STORE_AND_WEB' AS cohort FROM store_and_web
+UNION ALL
+SELECT month_start, buyer_sk, 'STORE_ONLY' AS cohort FROM store_only;
